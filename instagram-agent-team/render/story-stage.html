@@ -130,14 +130,7 @@
       ["08", "Scale & Deploy", "vLLM · Cost / 1K Reqs", "#E2E8F0", false]
     ];
 
-    const FORMATS = [
-      ["FORMAT A · 32s", "3D Obsidian Stack", "Volumetric stack + pro narrator", "#FFCC38"],
-      ["FORMAT B · 24s", "Terminal Code Diff", "Prod incident bug -> clean code fix", "#14D994"],
-      ["FORMAT C · 20s", "Fast Kinetic Cut", "High-tempo typography + 01–08 rail", "#38CCFF"],
-      ["FORMAT D · 26s", "Bento Grid", "2x4 scannable weekend checklist", "#B394FF"]
-    ];
-
-    window.renderStory = function(mode) {
+    window.renderStory = function() {
       const pill = document.getElementById("pill");
       const head = document.getElementById("head");
       const sub = document.getElementById("sub");
@@ -145,45 +138,22 @@
       const mount = document.getElementById("bodyMount");
       const cta = document.getElementById("footCta");
 
-      if (mode === "start_here") {
-        pill.textContent = "@learnai4all · START HERE";
-        head.textContent = "Backend SDE to";
-        sub.textContent = "AI Engineer.";
-        desc.textContent = "8 production layers · 160 concepts · 8 weekend builds. Start in exact build order:";
-        mount.innerHTML = `<div class="stack-list">${
-          LAYERS.map(([n, t, s, col, hl]) => `
-            <div class="row ${hl ? "row-highlight" : ""}">
-              <div class="row-left">
-                <div class="row-num mono" style="color:${col}">${n}</div>
-                <div class="row-title">${t}</div>
-              </div>
-              <div class="row-tag mono">${s}</div>
+      pill.textContent = "@learnai4all · START HERE";
+      head.textContent = "Backend SDE to";
+      sub.textContent = "AI Engineer.";
+      desc.textContent = "8 production layers · 160 concepts · 8 weekend builds. Start in exact build order:";
+      mount.innerHTML = `<div class="stack-list">${
+        LAYERS.map(([n, t, s, col, hl]) => `
+          <div class="row ${hl ? "row-highlight" : ""}">
+            <div class="row-left">
+              <div class="row-num mono" style="color:${col}">${n}</div>
+              <div class="row-title">${t}</div>
             </div>
-          `).join("")
-        }</div>`;
-        cta.textContent = "Watch Episode 01 Reels on the grid ↓";
-      } else {
-        pill.textContent = "@learnai4all · FORMAT VOTE";
-        head.textContent = "Help Pick Our";
-        sub.textContent = "Reel Style.";
-        desc.textContent = "Just dropped 4 visual formats for Episode 01 on the grid — whichever wins becomes our daily blueprint:";
-        mount.innerHTML = `
-          <div class="ab-grid">${
-            FORMATS.map(([b, n, m, col]) => `
-              <div class="ab-card" style="border-color:${col}55;">
-                <div class="ab-badge mono" style="color:${col}">${b}</div>
-                <div class="ab-name">${n}</div>
-                <div class="ab-meta">${m}</div>
-              </div>
-            `).join("")
-          }</div>
-          <div class="poll-slot">
-            <div class="poll-label mono">HELP SHAPE EPISODE 02</div>
-            <div class="poll-sub">Which style helps you learn fastest?<br/><span style="font-size:25px;color:rgba(226,232,240,0.75);">Reply A, B, C, or D — or comment on today's Reels</span></div>
+            <div class="row-tag mono">${s}</div>
           </div>
-        `;
-        cta.textContent = "Full roadmap & code on GitHub (@sdhara98)";
-      }
+        `).join("")
+      }</div>`;
+      cta.textContent = "Watch Episode 01 Reels on the grid ↓";
     };
 
     window.renderStory("start_here");

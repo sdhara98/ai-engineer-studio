@@ -28,6 +28,10 @@ Per Instagram's public ranking hierarchy (Adam Mosseri / Meta):
 2. **Insider Mechanism Reveal:** `"How LLMs cut prompt cost 90% under the hood"` + magnified prefix-cache trace.
 3. **Pain-Point / Team Callout (Share Trigger):** `"Stop polling REST when OpenAI streams — send this to your backend lead."`
 
+### B. Non-Negotiable Audience UX Prohibitions (Learned Feedback)
+- **NEVER send viewers off-platform with raw GitHub/repo URLs in Stories or beginner Reels.** Keep value self-contained inside Instagram or simple native IG engagement.
+- **NEVER ask viewers to vote/pick our internal A/B formats** (`"Which format A/B/C/D?"`). Own creative direction confidently, measure stats privately, and deliver pure engineering value.
+
 ### C. Editing Rhythm, Mute-First UX & Audio
 - **1.5-Second Visual Delta Rule:** Something visible must change cleanly every `1.5–2.0s` (packet step, highlight transition, zoom curve, or pattern interrupt).
 - **Mute-First Phrase Captions (`Zone E`):** Most engineers scroll on mute during commutes or between meetings. Always bake **2–4 word highlighted captions synced word-for-word to Gemini TTS** (not just static section titles).
@@ -52,4 +56,4 @@ Per Instagram's public ranking hierarchy (Adam Mosseri / Meta):
 | **Topic Scope** | Broad overview (`160` concepts / `8` layers) -> great for profile anchor & Saves | **Single sharp production bug -> fix** (e.g., `EP02: Why /chat endpoints 504 at scale -> SSE + Idempotency`) -> drives **DM Shares** |
 | **Visual Engine** | Stack layers (`A`), static terminal lines (`B`), text cards (`C`), grid tiles (`D`) | **Live packet-flow simulation + code spotlight** (animated requests failing on blocking path, then streaming green via fixed architecture) |
 | **Subtitles** | Static pill/section headline per beat | **Word/phrase-synced kinetic captions** locked inside `y: 66–73%` so muted viewers follow 100% of narration |
-| **CTA & Share Bait** | `"Save this order"` | **Specific teammate share hook + repo anchor** (*"Send to whoever still blocks on chat APIs · full checklist on GitHub (`S01`)"*) |
+| **CTA & Share Bait** | `"Save this order"` | **Teammate DM-share hook + pure IG topic CTA** (*"Send this to whoever still blocks on `/chat` APIs"* — zero external repo links or A/B asks) |

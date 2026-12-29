@@ -26,7 +26,6 @@ def main():
 
         cards = [
             ("start_here", os.path.join(OUT_DIR, "story-01-start-here.png")),
-            ("ab_poll", os.path.join(OUT_DIR, "story-02-format-poll.png")),
         ]
         for mode, out_path in cards:
             ws.call("Runtime.evaluate", {"expression": f"window.renderStory('{mode}')", "returnByValue": True})
