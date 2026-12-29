@@ -11,6 +11,8 @@
       "voice": "gemini-3.8-flash-tts (charon)",
       "duration_sec": 32,
       "hook_type": "Architectural Dependency",
+      "instagram_media_id": "17963220933274583",
+      "instagram_url": "https://www.instagram.com/reel/DhibR_7Bs20/",
       "stats": { "views": null, "avg_watch_sec": null, "completion_pct": null, "saves": null, "shares": null }
     },
     {
@@ -20,6 +22,8 @@
       "voice": "gemini-3.8-flash-tts / lite (alnilam)",
       "duration_sec": 24,
       "hook_type": "Prod Incident / Real Code",
+      "instagram_media_id": "18171878422493208",
+      "instagram_url": "https://www.instagram.com/reel/DhiZ8G7Beke/",
       "stats": { "views": null, "avg_watch_sec": null, "completion_pct": null, "saves": null, "shares": null }
     },
     {
@@ -29,6 +33,8 @@
       "voice": "gemini-3.8-flash-lite-tts (sadachbia)",
       "duration_sec": 20,
       "hook_type": "High-Tempo Contrarian",
+      "instagram_media_id": "18056798759827523",
+      "instagram_url": "https://www.instagram.com/reel/Dhia7XBhVCM/",
       "stats": { "views": null, "avg_watch_sec": null, "completion_pct": null, "saves": null, "shares": null }
     },
     {
@@ -38,6 +44,8 @@
       "voice": "gemini-3.8-flash-lite-tts / 3.1-flash-tts-preview (achird)",
       "duration_sec": 26,
       "hook_type": "Save-Bait Blueprint",
+      "instagram_media_id": "17958726999346498",
+      "instagram_url": "https://www.instagram.com/reel/DhibNeLKFee/",
       "stats": { "views": null, "avg_watch_sec": null, "completion_pct": null, "saves": null, "shares": null }
     }
   ],
