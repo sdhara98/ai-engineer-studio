@@ -9,10 +9,11 @@
 ---
 
 ## 1. Curriculum Distiller Brief
-- **One Core Insight:**
+- **Single Prod Bug -> Fix:**
 - **Common SDE Misconception:**
-- **Concrete Proof / Analogy:**
-- **Save-Worthy Takeaway:**
+- **Animated Data-Flow Mechanism (Before -> After):**
+- **Senior Engineering Trade-Off / Gotcha:**
+- **Why Someone Will DM-Share This (`Sends / Reach`):**
 
 ---
 
