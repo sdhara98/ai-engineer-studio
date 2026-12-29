@@ -57,3 +57,32 @@ Per Instagram's public ranking hierarchy (Adam Mosseri / Meta):
 | **Visual Engine** | Stack layers (`A`), static terminal lines (`B`), text cards (`C`), grid tiles (`D`) | **Live packet-flow simulation + code spotlight** (animated requests failing on blocking path, then streaming green via fixed architecture) |
 | **Subtitles** | Static pill/section headline per beat | **Word/phrase-synced kinetic captions** locked inside `y: 66–73%` so muted viewers follow 100% of narration |
 | **CTA & Share Bait** | `"Save this order"` | **Teammate DM-share hook + pure IG topic CTA** (*"Send this to whoever still blocks on `/chat` APIs"* — zero external repo links or A/B asks) |
+
+---
+
+## 5. Live Instagram Reels Studied (`@learnai4all` Research Audit — Verified via Browser)
+
+### Categories Picked
+1. **Animated System Design & Architecture (`@_devoops`, `@bytebytego`)** — 3D isometric / architectural diagram animations breaking complex infra into scannable steps.
+2. **AI Engineering, RAG & LLM Tooling (`@sys.design.101`, `@bytebytego`, `@networkchuck`)** — Interview-framed RAG pipelines, MCP/Agent workflows, and breaking AI hooks.
+3. **Faceless Backend & Security UI Motion (`@backendlore`)** — Cracked browser mockups, broken/red stamps, dark glassmorphism cards with 1–2 word cyan caption highlights.
+4. **Developer Code & AI Career Roadmaps (`@tech_with_tim`, `@khaliladib11`)** — IDE/terminal project hooks and structured AI reading/build paths with comment-to-DM saves.
+
+### 8 Inspected Reference Reels
+| # | Creator | Category | Metrics Observed | Hook & Craft Pattern | Direct Reel Link |
+|---|---|---|---|---|---|
+| 1 | `@bytebytego` | Animated System Design | `6.3M` views · `33K` likes · `677` shares | Full-screen dark "NETFLIX Tech Stack" map at `0.0s`, glowing directional arrows, cyan-rimmed white bottom captions | https://www.instagram.com/reel/C6OtNeapK2O/ |
+| 2 | `@networkchuck` | AI / Privacy Hook | `164K` views · `4,318` likes · `769` shares | White OpenAI mark + glowing red laser scan across upper third + centered orange/red active-word captions | https://www.instagram.com/reel/DhGJlKMNF6S/ |
+| 3 | `@tech_with_tim` | Faceless IDE Code Project | `135K` views · `6,374` likes · `1,185` shares | Full-bleed dark VS Code + live terminal + huge orange outlined `PROJECT #2` hook overlay | https://www.instagram.com/reel/DEVIE7sN_ZI/ |
+| 4 | `@backendlore` | Faceless Backend / Security | `125K` views · `1,937` likes · **`1,372` shares (71%)** | `"BREAKING · TECH"` pill + cracked `https://yourbank.com` bar + neon-red `"DEAD?"` stamp (`0.5s`) + cyan word highlight | https://www.instagram.com/reel/DgkhH3lJrQy/ |
+| 5 | `@bytebytego` | AI Dev Tools (MCP / Agents) | `56.7K` views · `602` likes · `180` shares | Clean line-art agent loop diagram + complete 12-item caption cheat sheet + in-app question prompt | https://www.instagram.com/reel/DWjiZNajqyt/ |
+| 6 | `@sys.design.101` | AI / RAG Interview Breakdown | `43K` likes · **`17.7K` shares (41%)** · `1,766` comments | Segmented top progress bar + `"INTERVIEW QUESTION"` badge + floating 3D `"500 PAGES PDF"` + `"Comment RAG"` DM trigger | https://www.instagram.com/reel/DfE8dlbpqJ7/ |
+| 7 | `@_devoops` | Faceless 3D System Design | `26K` likes · **`8,298` shares (32%)** | Figma selection handles on `"[seven]"` + exploded 3D slabs with micro-diagrams (DB/cache/CDN) inside each slab + series hook | https://www.instagram.com/reel/DgaIagGM6ju/ |
+| 8 | `@khaliladib11` | AI Engineering Learning Path | `5,474` likes · **`3,263` shares (60%)** · `1,425` comments | Minimal warm desk hook + centered captions + complete 5-book ordered list + `"comment BOOKS"` DM trigger | https://www.instagram.com/reel/DhVhriFB79D/ |
+
+### Concrete Craft Upgrades to Apply Next (Before Episode 02)
+1. **Put micro-diagrams inside every 3D layer (`@_devoops`):** Never show empty colored bars — render mini server/gateway/cache/DB icons right inside the slabs.
+2. **Use UI tension hooks (`@backendlore`, `@sys.design.101`):** Cracked browser bar, `"504 DEAD?"` red stamp, or `"PROD BUG / INTERVIEW Q"` badge in Frame 0 (`0.0–1.5s`), plus a top segmented progress bar.
+3. **Center 1–3 word active-highlight subtitles (`#FFCC38` / `#38CCFF`):** Works 100% muted across dark mode.
+4. **Stay strictly in-app:** Zero GitHub URLs, zero external links, zero viewer A/B polls — put complete reference notes inside the caption and end with a concrete series hook or in-app question.
+
