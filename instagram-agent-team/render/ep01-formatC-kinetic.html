@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>EP01 Format C — Fast Kinetic Editorial (20s)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px; height: 1920px; overflow: hidden;
+      background: #06070A; color: #FFFFFF;
+      font-family: 'SF Pro Display', 'Inter', -apple-system, sans-serif;
+    }
+    .serif { font-family: 'Georgia', serif; font-style: italic; }
+    .mono { font-family: 'SF Mono', 'Menlo', ui-monospace, monospace; }
+    #stage {
+      position: relative; width: 1080px; height: 1920px; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      background: #06070A;
+    }
+    .glow {
+      position: absolute; width: 920px; height: 920px; border-radius: 50%;
+      filter: blur(130px); opacity: 0.24; pointer-events: none;
+    }
+    .prog { position: absolute; top: 210px; left: 96px; right: 96px; height: 5px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; }
+    .prog-in { height: 100%; width: 0%; }
+    .center-card {
+      position: relative; z-index: 2; width: 880px; text-align: center;
+      padding: 0 24px; transform: translateY(-60px);
+    }
+    .kicker { font-size: 32px; letter-spacing: 0.25em; text-transform: uppercase; margin-bottom: 28px; opacity: 0.72; }
+    .hero-word { font-size: 126px; font-weight: 900; line-height: 0.98; letter-spacing: -0.04em; }
+    .hero-sub { font-size: 98px; line-height: 1.06; margin-top: 12px; }
+    .rule { width: 160px; height: 5px; margin: 46px auto; border-radius: 99px; }
+    .detail { font-size: 46px; font-weight: 600; color: rgba(241,245,249,0.88); line-height: 1.3; }
+    .index-rail {
+      position: absolute; bottom: 495px; left: 112px; right: 112px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .idx-dot {
+      width: 78px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      font-size: 25px; font-weight: 700; border: 2px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.4);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div id="glow" class="glow"></div>
+    <div class="prog"><div id="progIn" class="prog-in"></div></div>
+
+    <div id="card" class="center-card">
+      <div id="kicker" class="kicker mono"></div>
+      <div id="word" class="hero-word"></div>
+      <div id="sub" class="hero-sub serif"></div>
+      <div id="rule" class="rule"></div>
+      <div id="detail" class="detail"></div>
+    </div>
+
+    <div id="rail" class="index-rail mono"></div>
+  </div>
+
+  <script>
+    const DURATION = 20.0;
+    const CARDS = [
+      { s:0.0, e:1.9, k:"STOP", w:"Wrong", sub:"Order.", col:"#FF4D6D", d:"Don't learn AI backwards.", idx:0 },
+      { s:1.9, e:3.8, k:"THE RULE", w:"8 Steps.", sub:"Exact order.", col:"#FFCC38", d:"No math PhD required.", idx:0 },
+      { s:3.8, e:5.6, k:"STEP 01", w:"Backend", sub:"Audit.", col:"#14D994", d:"SSE · Rate Limits · Retries", idx:1 },
+      { s:5.6, e:7.4, k:"STEP 02", w:"Master", sub:"LLMs.", col:"#38CCFF", d:"JSON Mode · KV Cache · Tools", idx:2 },
+      { s:7.4, e:9.2, k:"STEP 03", w:"Real", sub:"RAG.", col:"#B394FF", d:"BM25 + Vector · Rerank · Cite", idx:3 },
+      { s:9.2, e:12.2, k:"★ THE TWIST ★", w:"Evals", sub:"Before Agents.", col:"#FFCC38", d:"20 golden queries first.", idx:4 },
+      { s:12.2, e:13.8, k:"STEP 05", w:"Agents", sub:"+ MCP.", col:"#2EE6D1", d:"Loops · Memory · Confirm", idx:5 },
+      { s:13.8, e:15.4, k:"STEP 06", w:"System", sub:"Design.", col:"#5C9EFF", d:"Routing · Cache · Fallbacks", idx:6 },
+      { s:15.4, e:17.0, k:"STEP 07", w:"AI", sub:"Security.", col:"#FF577A", d:"OWASP LLM01 · Sandbox", idx:7 },
+      { s:17.0, e:18.4, k:"STEP 08", w:"Scale &", sub:"Deploy.", col:"#F2F7FF", d:"vLLM · Quant · Cost / 1K", idx:8 },
+      { s:18.4, e:20.05, k:"BOOKMARK THIS", w:"1 Step", sub:"Per Weekend.", col:"#FFCC38", d:"Follow for Day 01 →", idx:9 }
+    ];
+
+    const rail = document.getElementById("rail");
+    for(let i=1;i<=8;i++){
+      const el = document.createElement("div");
+      el.className = "idx-dot"; el.id = "dot"+i; el.textContent = "0"+i;
+      rail.appendChild(el);
+    }
+
+    const glow = document.getElementById("glow"), progIn = document.getElementById("progIn"), card = document.getElementById("card");
+    const kicker = document.getElementById("kicker"), word = document.getElementById("word"), sub = document.getElementById("sub"), rule = document.getElementById("rule"), detail = document.getElementById("detail");
+
+    window.renderAt = function(t) {
+      progIn.style.width = `${(t/DURATION)*100}%`;
+      const c = CARDS.find(x => t >= x.s && t < x.e) || CARDS[CARDS.length-1];
+      const dt = t - c.s;
+      const snap = Math.min(1, dt / 0.14);
+      const scale = 0.90 + 0.10 * (1 - Math.pow(1 - snap, 3));
+
+      glow.style.background = c.col;
+      progIn.style.background = c.col;
+      card.style.transform = `translateY(-60px) scale(${scale})`;
+      card.style.opacity = String(0.35 + 0.65 * snap);
+
+      kicker.textContent = c.k; kicker.style.color = c.col;
+      word.textContent = c.w;
+      sub.textContent = c.sub; sub.style.color = c.col;
+      rule.style.background = c.col;
+      detail.textContent = c.d;
+
+      for(let i=1;i<=8;i++){
+        const d = document.getElementById("dot"+i);
+        const lit = c.idx === i || c.idx === 9;
+        d.style.borderColor = lit ? c.col : "rgba(255,255,255,0.14)";
+        d.style.background = lit ? c.col + "28" : "transparent";
+        d.style.color = lit ? "#FFFFFF" : "rgba(255,255,255,0.35)";
+      }
+    };
+    window.renderAt(0.0);
+  </script>
+</body>
+</html>

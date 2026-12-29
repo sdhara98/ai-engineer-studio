@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>@learnai4all Profile Avatar (1080x1080)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1080px; overflow: hidden; background: #05070C; }
+    canvas { display: block; width: 1080px; height: 1080px; }
+  </style>
+</head>
+<body>
+  <canvas id="c" width="1080" height="1080"></canvas>
+  <script>
+    const ctx = document.getElementById("c").getContext("2d");
+    const W = 1080, H = 1080;
+
+    // Deep studio obsidian background with concentric aura glow (circle-crop safe)
+    const bg = ctx.createRadialGradient(540, 520, 40, 540, 540, 620);
+    bg.addColorStop(0.0, "#17233B");
+    bg.addColorStop(0.45, "#0B101B");
+    bg.addColorStop(1.0, "#05070C");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle warm gold halo centered on Layer 04 inside the safe inner circle
+    const goldHalo = ctx.createRadialGradient(540, 548, 20, 540, 548, 340);
+    goldHalo.addColorStop(0.0, "rgba(255, 204, 56, 0.24)");
+    goldHalo.addColorStop(0.55, "rgba(56, 204, 255, 0.08)");
+    goldHalo.addColorStop(1.0, "rgba(5, 7, 12, 0.0)");
+    ctx.fillStyle = goldHalo;
+    ctx.fillRect(0, 0, W, H);
+
+    // Crisp subtle inner reticle circle to guide circular framing cleanly
+    ctx.strokeStyle = "rgba(255,255,255,0.06)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(540, 540, 442, 0, Math.PI * 2);
+    ctx.stroke();
+
+    function drawIsoSlab(cx, cy, rx, ry, thick, topCol, leftCol, rightCol, edgeCol, glowCol, glowBlur) {
+      ctx.save();
+      if (glowBlur > 0) {
+        ctx.shadowColor = glowCol;
+        ctx.shadowBlur = glowBlur;
+      }
+
+      // Left face
+      ctx.beginPath();
+      ctx.moveTo(cx - rx, cy);
+      ctx.lineTo(cx, cy + ry);
+      ctx.lineTo(cx, cy + ry + thick);
+      ctx.lineTo(cx - rx, cy + thick);
+      ctx.closePath();
+      ctx.fillStyle = leftCol;
+      ctx.fill();
+
+      // Right face
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + ry);
+      ctx.lineTo(cx + rx, cy);
+      ctx.lineTo(cx + rx, cy + thick);
+      ctx.lineTo(cx, cy + ry + thick);
+      ctx.closePath();
+      ctx.fillStyle = rightCol;
+      ctx.fill();
+
+      // Top diamond face
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - ry);
+      ctx.lineTo(cx + rx, cy);
+      ctx.lineTo(cx, cy + ry);
+      ctx.lineTo(cx - rx, cy);
+      ctx.closePath();
+      ctx.fillStyle = topCol;
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      // Crisp specular rim
+      ctx.strokeStyle = edgeCol;
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+
+      // Front ridge highlight
+      ctx.beginPath();
+      ctx.moveTo(cx - rx, cy);
+      ctx.lineTo(cx, cy + ry);
+      ctx.lineTo(cx + rx, cy);
+      ctx.strokeStyle = edgeCol;
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 8 layers stacked from bottom (Layer 01) -> top (Layer 08) inside safe r=320px center!
+    const layers = [
+      { id: 1, top: "#0E3C37", left: "#092925", right: "#135249", edge: "#14D994", glow: "rgba(20,217,148,0.35)", blur: 18 },
+      { id: 2, top: "#103E58", left: "#0A2A3D", right: "#165475", edge: "#38CCFF", glow: "rgba(56,204,255,0.35)", blur: 18 },
+      { id: 3, top: "#272357", left: "#1A173B", right: "#332E70", edge: "#B394FF", glow: "rgba(179,148,255,0.35)", blur: 18 },
+      { id: 4, top: "#FFD55A", left: "#C98D10", right: "#FFB31A", edge: "#FFF5CC", glow: "rgba(255,204,56,0.92)", blur: 48 },
+      { id: 5, top: "#173042", left: "#0F202D", right: "#20425A", edge: "#2EE6D1", glow: "rgba(46,230,209,0.28)", blur: 14 },
+      { id: 6, top: "#182742", left: "#101B2E", right: "#213559", edge: "#5C9EFF", glow: "rgba(92,158,255,0.25)", blur: 14 },
+      { id: 7, top: "#351B2B", left: "#22101B", right: "#4A233B", edge: "#FF577A", glow: "rgba(255,87,122,0.25)", blur: 14 },
+      { id: 8, top: "#1E2634", left: "#121721", right: "#2B364A", edge: "#E2ECFF", glow: "rgba(226,236,255,0.28)", blur: 16 },
+    ];
+
+    const baseY = 735;
+    const stepY = 58;
+    layers.forEach((l, i) => {
+      const cy = baseY - i * stepY;
+      const isKeystone = l.id === 4;
+      const rx = isKeystone ? 228 : 206;
+      const ry = isKeystone ? 88 : 78;
+      const thick = isKeystone ? 30 : 24;
+      drawIsoSlab(540, cy, rx, ry, thick, l.top, l.left, l.right, l.edge, l.glow, l.blur);
+    });
+  </script>
+</body>
+</html>

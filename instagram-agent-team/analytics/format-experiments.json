@@ -1,0 +1,45 @@
+{
+  "episode": "EP01",
+  "hypothesis": "Test 4 distinct visual/pacing formats on EP01 to find the highest watch-through, save, and share rate before scaling to EP02-EP48.",
+  "formats": [
+    {
+      "id": "A",
+      "name": "3D Volumetric Obsidian Stack",
+      "file": "instagram-agent-team/render/ep01-formatA-cinema.mp4",
+      "ambient_music_file": "instagram-agent-team/render/ep01-ambient-music.mp4",
+      "silent_file": "instagram-agent-team/render/ep01-silent-ready.mp4",
+      "voice": "gemini-3.8-flash-tts (charon)",
+      "duration_sec": 32,
+      "hook_type": "Architectural Dependency",
+      "stats": { "views": null, "avg_watch_sec": null, "completion_pct": null, "saves": null, "shares": null }
+    },
+    {
+      "id": "B",
+      "name": "Live Terminal & Code Diff",
+      "file": "instagram-agent-team/render/ep01-formatB-terminal.mp4",
+      "voice": "gemini-3.8-flash-tts / lite (alnilam)",
+      "duration_sec": 24,
+      "hook_type": "Prod Incident / Real Code",
+      "stats": { "views": null, "avg_watch_sec": null, "completion_pct": null, "saves": null, "shares": null }
+    },
+    {
+      "id": "C",
+      "name": "Fast-Cut Kinetic Editorial",
+      "file": "instagram-agent-team/render/ep01-formatC-kinetic.mp4",
+      "voice": "gemini-3.8-flash-lite-tts (sadachbia)",
+      "duration_sec": 20,
+      "hook_type": "High-Tempo Contrarian",
+      "stats": { "views": null, "avg_watch_sec": null, "completion_pct": null, "saves": null, "shares": null }
+    },
+    {
+      "id": "D",
+      "name": "High-Save Bento Roadmap Grid",
+      "file": "instagram-agent-team/render/ep01-formatD-blueprint.mp4",
+      "voice": "gemini-3.8-flash-lite-tts / 3.1-flash-tts-preview (achird)",
+      "duration_sec": 26,
+      "hook_type": "Save-Bait Blueprint",
+      "stats": { "views": null, "avg_watch_sec": null, "completion_pct": null, "saves": null, "shares": null }
+    }
+  ],
+  "winner_format_id": null
+}

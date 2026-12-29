@@ -1,0 +1,19 @@
+# macOS / Python / secrets
+.DS_Store
+__pycache__/
+*.pyc
+.env
+.env.*
+
+# Intermediate audio stems & render scratch folders
+*.wav
+_chrome_profile*/
+_preview_frames*/
+_tmp*/
+instagram-agent-team/render/gemini_audio/
+
+# Superseded / intermediate Episode 01 renders (keep only flagship ep01-format*.mp4)
+instagram-agent-team/render/ep01-sfx-only.mp4
+instagram-agent-team/render/ep01-with-vo.mp4
+instagram-agent-team/render/ep01-silent-ready.mp4
+instagram-agent-team/render/ep01-ambient-music.mp4

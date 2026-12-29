@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>EP01 v3.1 1080x1920 Render Stage</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px; height: 1920px; overflow: hidden; background: #05070D; color: #FFFFFF;
+      font-family: 'SF Pro Display', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .font-serif-italic { font-family: 'Georgia', 'Times New Roman', serif; font-style: italic; }
+    .font-hud { font-family: 'SF Mono', 'Menlo', ui-monospace, monospace; }
+    #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #05070D; }
+    #glCanvas { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; }
+    .overlay { position: absolute; inset: 0; pointer-events: none; }
+    .prog-bar { position: absolute; top: 200px; left: 97px; right: 97px; height: 5px; background: rgba(255,255,255,0.14); border-radius: 999px; overflow: hidden; }
+    .prog-fill { height: 100%; background: #FFCC38; width: 0%; }
+    .zone-head { position: absolute; top: 235px; left: 76px; right: 76px; text-align: center; }
+    .step-tag { font-size: 28px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255,255,255,0.65); margin-bottom: 12px; }
+    .head-main { font-size: 86px; line-height: 1.04; font-weight: 900; letter-spacing: -0.03em; color: #FFFFFF; text-shadow: 0 8px 30px rgba(0,0,0,0.9); }
+    .head-sub { font-size: 74px; line-height: 1.1; text-shadow: 0 8px 30px rgba(0,0,0,0.9); }
+    .finale-list { position: absolute; top: 560px; left: 565px; right: 112px; display: none; flex-direction: column; gap: 13px; }
+    .finale-row { padding: 10px 18px; border-radius: 10px; background: rgba(8,12,21,0.88); border-left: 6px solid #fff; font-size: 28px; font-weight: 700; white-space: nowrap; }
+    .pill-wrap { position: absolute; top: 1278px; left: 86px; right: 140px; display: flex; justify-content: center; }
+    .build-pill { padding: 15px 34px; border-radius: 999px; background: rgba(8,12,20,0.92); border: 2px solid rgba(255,255,255,0.22); font-size: 33px; font-weight: 600; color: #FFFFFF; box-shadow: 0 18px 45px rgba(0,0,0,0.8); text-align: center; }
+    .zone-sub { position: absolute; top: 1380px; left: 86px; right: 140px; display: flex; justify-content: center; text-align: center; }
+    .sub-text { font-size: 58px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; text-shadow: 0 8px 28px rgba(0,0,0,1); }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="glCanvas" width="1080" height="1920"></canvas>
+    <div class="overlay">
+      <div class="prog-bar"><div id="progFill" class="prog-fill"></div></div>
+      <div class="zone-head">
+        <div id="stepTag" class="step-tag font-hud">STOP LEARNING BACKWARDS</div>
+        <div id="headMain" class="head-main">Wrong Order.</div>
+        <div id="headAccent" class="head-sub font-serif-italic">Fix the sequence.</div>
+      </div>
+      <div id="finaleList" class="finale-list font-hud"></div>
+      <div class="pill-wrap"><div id="buildPill" class="build-pill">Already an SDE? You're 8 layers away.</div></div>
+      <div class="zone-sub"><span id="subText" class="sub-text"></span></div>
+    </div>
+  </div>
+  <script>
+    const DURATION = 32.0;
+    const COLORS = [
+      [1.00, 0.30, 0.43], [0.08, 0.85, 0.58], [0.22, 0.80, 1.00],
+      [0.70, 0.58, 1.00], [1.00, 0.80, 0.22], [0.18, 0.90, 0.82],
+      [0.36, 0.62, 1.00], [1.00, 0.34, 0.48], [0.95, 0.97, 1.00]
+    ];
+    const BEATS = [
+      { id:"B0", start:0.00, end:2.60, tag:"EVERY DEV MAKES THIS MISTAKE", head:"Wrong Order.", sub:"Stop building backwards.", col:"#FF4D6D", pill:"Jumping straight to AI Agents? Read this first." },
+      { id:"B1", start:2.60, end:5.60, tag:"SDE → AI ENGINEER ROADMAP", head:"8 Layers.", sub:"One real sequence.", col:"#FFCC38", pill:"160 production concepts · 8 hands-on builds" },
+      { id:"01", start:5.60, end:8.10, tag:"LAYER 01 / 08", head:"Backend", sub:"Fast-Track.", col:"#14D994", pill:"Build: URL Shortener + Rate Limiter + Queue" },
+      { id:"02", start:8.10, end:10.60, tag:"LAYER 02 / 08", head:"Master", sub:"LLMs.", col:"#38CCFF", pill:"Build: Streaming CLI Bot + Token Counter" },
+      { id:"03", start:10.60, end:13.20, tag:"LAYER 03 / 08", head:"Production", sub:"RAG.", col:"#B394FF", pill:"Build: Chat with PDFs + Citations" },
+      { id:"04", start:13.20, end:17.80, tag:"LAYER 04 / 08 · SECRET WEAPON", head:"Early Evals.", sub:"Before Agents.", col:"#FFCC38", pill:"Test first: 20-Question Golden Eval Gate" },
+      { id:"05", start:17.80, end:20.30, tag:"LAYER 05 / 08", head:"AI Agents", sub:"+ MCP.", col:"#2EE6D1", pill:"Build: Calendar Booking MCP Agent" },
+      { id:"06", start:20.30, end:22.70, tag:"LAYER 06 / 08", head:"AI System", sub:"Design.", col:"#5C9EFF", pill:"Build: Mini LLM Gateway (Router + Cache)" },
+      { id:"07", start:22.70, end:25.10, tag:"LAYER 07 / 08", head:"AI", sub:"Security.", col:"#FF577A", pill:"Build: Break & Guard Your Own Agent" },
+      { id:"08", start:25.10, end:27.50, tag:"LAYER 08 / 08", head:"Scale &", sub:"Deploy.", col:"#F2F7FF", pill:"Ship: Open Model + Cost / 1K Reqs" },
+      { id:"B5", start:27.50, end:32.05, tag:"SAVE THIS ROADMAP", head:"1 Weekend", sub:"At a time.", col:"#FFCC38", pill:"Keep your day job · Build all 8 in public" }
+    ];
+    const SUBTITLES = [
+      [0.05,2.50,"Don't start with Agents.","#FF4D6D"],
+      [2.65,5.50,"Master these 8 in exact order.","#FFCC38"],
+      [5.65,8.00,"Streaming · Retries · Rate Limits","#14D994"],
+      [8.15,10.50,"JSON Schemas · KV Cache · Tools","#38CCFF"],
+      [10.65,13.10,"BM25 + Vector · Rerank · Citations","#B394FF"],
+      [13.30,17.70,"Test 20 real queries BEFORE agents.","#FFCC38"],
+      [17.85,20.20,"Bounded Loops · Memory · Human Confirm","#2EE6D1"],
+      [20.35,22.60,"Smart Routing · Fallbacks · Budgets","#5C9EFF"],
+      [22.75,25.00,"OWASP LLM01 · Sandboxing · RAG ACLs","#FF577A"],
+      [25.15,27.40,"vLLM · Quantization · API vs GPU Cost","#F2F7FF"],
+      [27.60,31.90,"Save this stack before your next repo.","#FFCC38"]
+    ];
+    // Split-Stage Safe Camera: 8-slab monolith on left/right, glowing 3D particle hologram in unobstructed open space!
+    const CAM_KEYS = [
+      { t:0.00, pos:[4.8, 1.0, 14.8],  look:[0.0, -0.45, 0], fov:45, ease:[0.33,0,0.67,1] },
+      { t:2.00, pos:[3.8, 0.8, 13.4],  look:[0.0, -0.45, 0], fov:44, ease:[0.64,0,0.78,0] },
+      { t:2.40, pos:[-4.6, 1.1, 14.8], look:[0.0, -0.45, 0], fov:45, ease:[0.16,1,0.3,1], whip:true },
+      { t:5.05, pos:[4.2, 0.9, 14.4],  look:[0.0, -0.45, 0], fov:45, ease:[0.4,0,0.2,1] },
+      // Layers 01-08: Split stage (monolith left-center, glowing particle hologram right-center!)
+      { t:5.20, pos:[-3.8, 1.0, 14.4], look:[1.45, -0.45, 0], fov:44, ease:[0.85,0,0.15,1], whip:true },
+      { t:7.65, pos:[-2.6, 0.8, 13.8], look:[1.45, -0.45, 0], fov:43, ease:[0.16,1,0.3,1] },
+      { t:7.80, pos:[-3.6, 0.9, 14.2], look:[1.45, -0.42, 0], fov:44, ease:[0.85,0,0.15,1], whip:true },
+      { t:10.25,pos:[-2.4, 0.7, 13.6], look:[1.45, -0.42, 0], fov:43, ease:[0.16,1,0.3,1] },
+      { t:10.40,pos:[-3.8, 1.0, 14.2], look:[1.45, -0.40, 0], fov:44, ease:[0.85,0,0.15,1], whip:true },
+      { t:12.95,pos:[-2.6, 0.8, 13.6], look:[1.45, -0.40, 0], fov:43, ease:[0.16,1,0.3,1] },
+      { t:13.10,pos:[-3.4, 1.1, 14.2], look:[1.45, -0.42, 0], fov:44, ease:[0.85,0,0.15,1], whip:true },
+      { t:13.50,pos:[-2.8, 1.0, 13.6], look:[1.45, -0.42, 0], fov:42, ease:[0.32,0,0.67,0] },
+      { t:13.90,pos:[-2.8, 1.0, 13.6], look:[1.45, -0.42, 0], fov:42, ease:null },
+      { t:14.50,pos:[-3.8, 1.1, 14.4], look:[1.45, -0.42, 0], fov:45, ease:[0.16,1,0.3,1] },
+      { t:17.65,pos:[-2.2, 0.9, 13.6], look:[1.45, -0.42, 0], fov:43, ease:[0.25,1,0.5,1] },
+      { t:17.80,pos:[-3.8, 1.1, 14.2], look:[1.45, -0.40, 0], fov:44, ease:[0.85,0,0.15,1], whip:true },
+      { t:20.15,pos:[-2.6, 0.9, 13.6], look:[1.45, -0.40, 0], fov:43, ease:[0.16,1,0.3,1] },
+      { t:20.30,pos:[-3.8, 1.2, 14.2], look:[1.45, -0.38, 0], fov:44, ease:[0.85,0,0.15,1], whip:true },
+      { t:22.55,pos:[-2.6, 1.0, 13.6], look:[1.45, -0.38, 0], fov:43, ease:[0.16,1,0.3,1] },
+      { t:22.70,pos:[-3.8, 1.3, 14.2], look:[1.45, -0.38, 0], fov:44, ease:[0.88,0,0.12,1], whip:true },
+      { t:24.95,pos:[-2.6, 1.1, 13.6], look:[1.45, -0.38, 0], fov:43, ease:[0.16,1,0.3,1] },
+      { t:25.10,pos:[-3.8, 1.3, 14.2], look:[1.45, -0.38, 0], fov:44, ease:[0.90,0,0.10,1], whip:true },
+      { t:27.35,pos:[-2.6, 1.1, 13.6], look:[1.45, -0.38, 0], fov:43, ease:[0.16,1,0.3,1] },
+      // Finale & Loop back
+      { t:27.50,pos:[-4.4, 1.2, 15.2], look:[1.65, -0.42, 0], fov:45, ease:[0.85,0,0.15,1], whip:true },
+      { t:31.30,pos:[2.4, 1.0, 14.8],  look:[1.10, -0.45, 0], fov:45, ease:[0.33,0,0.67,1] },
+      { t:32.00,pos:[4.8, 1.0, 14.8],  look:[0.0, -0.45, 0],  fov:45, ease:[0.85,0,0.15,1], whip:true }
+    ];
+
+    const finaleList = document.getElementById("finaleList");
+    [
+      {n:"08",t:"Deploy · vLLM",c:"#F2F7FF"},{n:"07",t:"AI Security",c:"#FF577A"},{n:"06",t:"System Design",c:"#5C9EFF"},
+      {n:"05",t:"Agents + MCP",c:"#2EE6D1"},{n:"04",t:"Early Evals ★",c:"#FFCC38"},{n:"03",t:"Prod RAG",c:"#B394FF"},
+      {n:"02",t:"LLM Mastery",c:"#38CCFF"},{n:"01",t:"Backend Audit",c:"#14D994"}
+    ].forEach(it=>{
+      const r=document.createElement("div"); r.className="finale-row"; r.style.borderLeftColor=it.c;
+      r.innerHTML=`<span style="color:${it.c}">${it.n}</span> ${it.t}`; finaleList.appendChild(r);
+    });
+
+    function cubicBezier(x1,y1,x2,y2,t){ if(t<=0)return 0; if(t>=1)return 1; let u=t; for(let i=0;i<6;i++){ const bx=3*(1-u)*(1-u)*u*x1+3*(1-u)*u*u*x2+u*u*u, dbx=3*(1-u)*(1-u)*x1+6*(1-u)*u*(x2-x1)+3*u*u*(1-x2); if(Math.abs(dbx)<1e-5)break; u=Math.max(0,Math.min(1,u-(bx-t)/dbx)); } return 3*(1-u)*(1-u)*u*y1+3*(1-u)*u*u*y2+u*u*u; }
+    function mat4Perspective(fov,asp,n,f){ const s=1/Math.tan((fov*Math.PI)/360), nf=1/(n-f); return new Float32Array([s/asp,0,0,0,0,s,0,0,0,0,(f+n)*nf,-1,0,0,2*f*n*nf,0]); }
+    function mat4LookAt(e,t,u){ let zx=e[0]-t[0],zy=e[1]-t[1],zz=e[2]-t[2],zl=Math.hypot(zx,zy,zz)||1; zx/=zl;zy/=zl;zz/=zl; let xx=u[1]*zz-u[2]*zy,xy=u[2]*zx-u[0]*zz,xz=u[0]*zy-u[1]*zx,xl=Math.hypot(xx,xy,xz)||1; xx/=xl;xy/=xl;xz/=xl; const yx=zy*xz-zz*xy,yy=zz*xx-zx*xz,yz=zx*xy-zy*xx; return new Float32Array([xx,yx,zx,0,xy,yy,zy,0,xz,yz,zz,0,-(xx*e[0]+xy*e[1]+xz*e[2]),-(yx*e[0]+yy*e[1]+yz*e[2]),-(zx*e[0]+zy*e[1]+zz*e[2]),1]); }
+    function mat4Model(pos,rot){ const [x,y,z]=pos,[rx,ry,rz]=rot,cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry),cz=Math.cos(rz),sz=Math.sin(rz); return new Float32Array([cy*cz,cy*sz,-sy,0,sx*sy*cz-cx*sz,sx*sy*sz+cx*cz,sx*cy,0,cx*sy*cz+sx*sz,cx*sy*sz-sx*cz,cx*cy,0,x,y,z,1]); }
+    function sampleCam(t){ for(let i=0;i<CAM_KEYS.length-1;i++){ const a=CAM_KEYS[i],b=CAM_KEYS[i+1]; if(t>=a.t&&t<=b.t){ const raw=(t-a.t)/Math.max(1e-4,b.t-a.t),u=b.ease?cubicBezier(b.ease[0],b.ease[1],b.ease[2],b.ease[3],raw):0; return {pos:[a.pos[0]+(b.pos[0]-a.pos[0])*u,a.pos[1]+(b.pos[1]-a.pos[1])*u,a.pos[2]+(b.pos[2]-a.pos[2])*u],look:[a.look[0]+(b.look[0]-a.look[0])*u,a.look[1]+(b.look[1]-a.look[1])*u,a.look[2]+(b.look[2]-a.look[2])*u],fov:a.fov+(b.fov-a.fov)*u,aberr:b.whip?Math.sin(raw*Math.PI)*0.005:0}; } } const l=CAM_KEYS[CAM_KEYS.length-1]; return {pos:l.pos,look:l.look,fov:l.fov,aberr:0}; }
+
+    const canvas=document.getElementById("glCanvas"), gl=canvas.getContext("webgl2",{antialias:true,alpha:false,preserveDrawingBuffer:true});
+    function comp(t,s){const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);return sh;}
+    function prog(v,f){const p=gl.createProgram();gl.attachShader(p,comp(gl.VERTEX_SHADER,v));gl.attachShader(p,comp(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);return p;}
+    function buildCrystalSlab(W,H,D,C){
+      const hw=W*0.5,hd=D*0.5,hy=H*0.5,pts=[[hw-C,hd],[hw,hd-C],[hw,-hd+C],[hw-C,-hd],[-hw+C,-hd],[-hw,-hd+C],[-hw,hd-C],[-hw+C,hd]],pos=[],nrm=[];
+      const add=(a,b,c,n)=>{pos.push(...a,...b,...c);nrm.push(...n,...n,...n);};
+      for(let i=0;i<8;i++){
+        const p1=pts[i],p2=pts[(i+1)%8],dx=p2[0]-p1[0],dz=p2[1]-p1[1],nl=Math.hypot(dx,dz)||1,nx=-dz/nl,nz=dx/nl;
+        add([0,hy,0],[p1[0],hy,p1[1]],[p2[0],hy,p2[1]],[0,1,0]); add([0,-hy,0],[p2[0],-hy,p2[1]],[p1[0],-hy,p1[1]],[0,-1,0]);
+        add([p1[0],-hy,p1[1]],[p2[0],-hy,p2[1]],[p2[0],hy,p2[1]],[nx,0,nz]); add([p1[0],-hy,p1[1]],[p2[0],hy,p2[1]],[p1[0],hy,p1[1]],[nx,0,nz]);
+      }
+      return {pos:new Float32Array(pos),nrm:new Float32Array(nrm),count:pos.length/3};
+    }
+    function buildEdgeLines(W,H,D,C){
+      const hw=W*0.5,hd=D*0.5,hy=H*0.5,pts=[[hw-C,hd],[hw,hd-C],[hw,-hd+C],[hw-C,-hd],[-hw+C,-hd],[-hw,-hd+C],[-hw,hd-C],[-hw+C,hd]],out=[];
+      for(let i=0;i<8;i++){const a=pts[i],b=pts[(i+1)%8]; out.push(a[0],hy,a[1],b[0],hy,b[1],a[0],-hy,a[1],b[0],-hy,b[1],a[0],-hy,a[1],a[0],hy,a[1]);}
+      return {pos:new Float32Array(out),count:out.length/3};
+    }
+    const MORPH_COUNT=10000, DUST_COUNT=3200, TOTAL_P=MORPH_COUNT+DUST_COUNT;
+    const seeded=(i,k)=>{const x=Math.sin(i*12.9898+k*78.233)*43758.5453; return x-Math.floor(x);};
+    function genTargets(){
+      const targets=[];
+      for(let m=0;m<8;m++){
+        const arr=new Float32Array(MORPH_COUNT*3);
+        for(let i=0;i<MORPH_COUNT;i++){
+          const u=seeded(i,m*7+1),v=seeded(i,m*7+2),w=seeded(i,m*7+3); let x=0,y=0,z=0;
+          if(m===0){const a=v*Math.PI*2,r=u<0.65?0.78:0.38; x=Math.cos(a)*r;z=Math.sin(a)*r;y=(w-0.5)*0.26+Math.sin(a*6)*0.08;}
+          else if(m===1){const phi=Math.acos(1-2*v),th=Math.PI*(1+Math.sqrt(5))*i,r=0.72*(0.48+0.52*u); x=r*Math.sin(phi)*Math.cos(th);y=r*Math.cos(phi);z=r*Math.sin(phi)*Math.sin(th);}
+          else if(m===2){const s=v<0.5?-1:1,h=(w-0.5)*1.05,r=(0.56-Math.abs(h))*0.95,a=u*Math.PI*2; x=s*0.22+Math.cos(a)*Math.max(0.03,r);z=Math.sin(a)*Math.max(0.03,r);y=h;}
+          else if(m===3){if(u<0.6){const o=i%3,a=v*Math.PI*2,r=0.88;x=Math.cos(a)*r;y=Math.sin(a)*r*(o===0?0.42:1);z=Math.sin(a)*r*(o===1?0.9:0.3)*(o===2?-1:1);}else{const a=(v-0.5)*2,r=Math.max(0,1-Math.abs(a))*0.36,ang=w*Math.PI*2;x=Math.cos(ang)*r;z=Math.sin(ang)*r;y=a*0.36;}}
+          else if(m===4){const a=v*Math.PI*2,r=u<0.5?0.78:0.34;x=Math.cos(a)*r;z=Math.sin(a)*r;y=(w-0.5)*0.22+(i%4===0?0.28:0);}
+          else if(m===5){const br=(i%3)-1,t=v;x=br*0.64*Math.sin(t*Math.PI*0.5)+(w-0.5)*0.08;y=-0.52+t*1.08;z=(br===0?0.24:-0.18)*t;}
+          else if(m===6){const phi=Math.acos(1-2*v),th=Math.PI*(1+Math.sqrt(5))*i,r=u<0.75?0.76:0.30;x=r*Math.sin(phi)*Math.cos(th);y=r*Math.cos(phi);z=r*Math.sin(phi)*Math.sin(th);}
+          else{const bl=(i%5)-2;x=(v-0.5)*1.05;z=(w-0.5)*1.05;y=bl*0.19+(u-0.5)*0.04;}
+          // Soft volumetric nebula scatter so particles glow like stardust, never blown-out stick lines!
+          x+=(seeded(i,m*11+5)-0.5)*0.16; y+=(seeded(i,m*11+6)-0.5)*0.16; z+=(seeded(i,m*11+7)-0.5)*0.16;
+          arr[i*3]=x;arr[i*3+1]=y;arr[i*3+2]=z;
+        }
+        targets.push(arr);
+      }
+      return targets;
+    }
+
+    // Smoked Dark Obsidian Glass Shader (clean deep core + sharp jewel Fresnel rim!)
+    const slabP=prog(`#version 300 es
+      layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; uniform mat4 uProj,uView,uModel; out vec3 vW,vN;
+      void main(){ vec4 wp=uModel*vec4(aPos,1.0); vW=wp.xyz; vN=normalize(mat3(uModel)*aNrm); gl_Position=uProj*uView*wp; }`,
+      `#version 300 es
+      precision highp float; in vec3 vW,vN; uniform vec3 uCam,uCol; uniform float uAlpha,uGlow; out vec4 fragColor;
+      void main(){
+        vec3 N=normalize(vN), V=normalize(uCam-vW), L1=normalize(vec3(5,8,6)), L2=normalize(vec3(-6,4,-4));
+        float d1=max(dot(N,L1),0.0), d2=max(dot(N,L2),0.0);
+        float spec=pow(max(dot(N,normalize(L1+V)),0.0),40.0);
+        float fres=pow(1.0-max(dot(N,V),0.0),2.6);
+        // Dark smoked glass body + bright jewel rim + clean specular (zero muddy solid pastel!)
+        vec3 darkBody = vec3(0.035,0.046,0.072)*(0.55+d1*0.65+d2*0.35);
+        vec3 tint = uCol * (0.08 + uGlow * 0.14) * (0.4 + d1*0.6);
+        vec3 col = darkBody + tint + uCol * fres * (0.75 + uGlow * 0.85) + vec3(0.95,0.98,1.0)*spec*0.42;
+        fragColor=vec4(col,uAlpha);
+      }`
+    );
+    const lineP=prog(`#version 300 es
+      layout(location=0) in vec3 aPos; uniform mat4 uProj,uView,uModel; void main(){gl_Position=uProj*uView*uModel*vec4(aPos,1.0);}`,
+      `#version 300 es
+      precision highp float; uniform vec4 uColor; out vec4 fragColor; void main(){fragColor=uColor;}`
+    );
+    const partP=prog(`#version 300 es
+      layout(location=0) in vec3 aOrg; layout(location=1) in vec3 aTgt; layout(location=2) in float aSeed; layout(location=3) in float aRole;
+      uniform mat4 uProj,uView; uniform float uSim,uEase,uProg,uBurst,uActiveAlpha; uniform vec3 uCenter,uCol; out vec3 vC; out float vA;
+      void main(){
+        vec3 pos;
+        if(aRole>0.5){
+          vec3 bp=mix(aOrg,aTgt,uEase)+uCenter; float env=sin(uProg*3.14159265);
+          vec3 swirl=vec3(sin(bp.y*3.0+uSim),cos(bp.x*3.0-uSim),sin(bp.z*3.0+uSim))*(0.45+uBurst)*env;
+          float ang=uSim*0.55; vec3 r=bp+swirl-uCenter;
+          pos=uCenter+vec3(r.x*cos(ang)-r.z*sin(ang),r.y,r.x*sin(ang)+r.z*cos(ang));
+          vC=mix(uCol,vec3(1.0,0.92,0.75),aSeed*0.25); vA=(0.14+0.20*aSeed)*uActiveAlpha;
+          gl_PointSize=(2.6+3.2*aSeed)*(10.5/max(3.5,length((uView*vec4(pos,1.0)).xyz)));
+        }else{
+          pos=aOrg+vec3(sin(uSim*0.3+aSeed*10.0)*0.35,mod(uSim*0.1+aSeed*10.0,10.0)-5.0,cos(uSim*0.25+aSeed*8.0)*0.35);
+          vC=mix(vec3(0.95,0.72,0.30),vec3(0.42,0.78,1.0),aSeed); vA=0.26+0.18*sin(uSim*1.5+aSeed*15.0); gl_PointSize=2.4+aSeed*2.8;
+        }
+        gl_Position=uProj*uView*vec4(pos,1.0);
+      }`,
+      `#version 300 es
+      precision highp float; in vec3 vC; in float vA; out vec4 fragColor;
+      void main(){ vec2 d=gl_PointCoord-vec2(0.5); float r2=dot(d,d); if(r2>0.25)discard; float c=exp(-r2*12.0); fragColor=vec4(vC*(1.3+c),c*vA); }`
+    );
+    const postP=prog(`#version 300 es
+      layout(location=0) in vec2 aPos; out vec2 vUv; void main(){vUv=aPos*0.5+0.5;gl_Position=vec4(aPos,0.0,1.0);}`,
+      `#version 300 es
+      precision highp float; in vec2 vUv; uniform sampler2D uTex; uniform float uAberr,uTime; out vec4 fragColor;
+      void main(){
+        vec2 dir=vUv-vec2(0.5), off=dir*uAberr*2.0;
+        vec3 col=vec3(texture(uTex,vUv+off).r,texture(uTex,vUv).g,texture(uTex,vUv-off).b);
+        vec2 px=vec2(1.0/540.0,1.0/960.0);
+        vec3 blur=(texture(uTex,vUv+vec2(px.x,px.y)*2.8).rgb+texture(uTex,vUv+vec2(-px.x,px.y)*2.8).rgb+texture(uTex,vUv+vec2(px.x,-px.y)*2.8).rgb+texture(uTex,vUv+vec2(-px.x,-px.y)*2.8).rgb)*0.25;
+        col+=max(blur-vec3(0.32),vec3(0.0))*0.80;
+        col*=1.0-smoothstep(0.48,1.04,length(dir))*0.24;
+        float n=fract(sin(dot(vUv*1000.0+uTime*37.0,vec2(12.9898,78.233)))*43758.5453);
+        col+=(n-0.5)*0.016;
+        fragColor=vec4(col,1.0);
+      }`
+    );
+
+    const slabG=buildCrystalSlab(2.35,0.32,1.50,0.13), slabV=gl.createVertexArray(); gl.bindVertexArray(slabV);
+    let b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,slabG.pos,gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
+    b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,slabG.nrm,gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);
+
+    const lineG=buildEdgeLines(2.37,0.33,1.52,0.13), lineV=gl.createVertexArray(); gl.bindVertexArray(lineV);
+    b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,lineG.pos,gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
+
+    const targets=genTargets(), oA=new Float32Array(TOTAL_P*3), tA=new Float32Array(TOTAL_P*3), sA=new Float32Array(TOTAL_P), rA=new Float32Array(TOTAL_P);
+    for(let i=0;i<TOTAL_P;i++){ sA[i]=seeded(i,999); if(i<MORPH_COUNT){rA[i]=1; oA.set(targets[0].subarray(i*3,i*3+3),i*3); tA.set(targets[0].subarray(i*3,i*3+3),i*3);}else{rA[i]=0; oA[i*3]=(seeded(i,1)-0.5)*11; oA[i*3+1]=(seeded(i,2)-0.5)*10; oA[i*3+2]=(seeded(i,3)-0.5)*10;} }
+    const partV=gl.createVertexArray(); gl.bindVertexArray(partV);
+    const pbA=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,pbA); gl.bufferData(gl.ARRAY_BUFFER,oA,gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
+    const pbB=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,pbB); gl.bufferData(gl.ARRAY_BUFFER,tA,gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);
+    b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,sA,gl.STATIC_DRAW); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2,1,gl.FLOAT,false,0,0);
+    b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,rA,gl.STATIC_DRAW); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3,1,gl.FLOAT,false,0,0);
+
+    const qV=gl.createVertexArray(); gl.bindVertexArray(qV);
+    b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+
+    const fbo=gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
+    const fTex=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,fTex);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1080,1920,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,fTex,0);
+    const fDepth=gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER,fDepth);
+    gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,1080,1920);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,fDepth);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+
+    let cMA=0, cMB=0;
+    function setMorph(a,b){ if(a!==cMA){cMA=a;gl.bindBuffer(gl.ARRAY_BUFFER,pbA);gl.bufferSubData(gl.ARRAY_BUFFER,0,targets[a]);} if(b!==cMB){cMB=b;gl.bindBuffer(gl.ARRAY_BUFFER,pbB);gl.bufferSubData(gl.ARRAY_BUFFER,0,targets[b]);} }
+
+    const stepTag=document.getElementById("stepTag"), headMain=document.getElementById("headMain"), headAccent=document.getElementById("headAccent");
+    const buildPill=document.getElementById("buildPill"), subText=document.getElementById("subText"), progFill=document.getElementById("progFill");
+
+    window.renderAt = function(t) {
+      const simT = t<=13.50 ? t : (t<=13.90 ? 13.50 : t-0.40);
+      const cam = sampleCam(t);
+      const proj = mat4Perspective(cam.fov, 1080/1920, 0.1, 80.0);
+      const view = mat4LookAt(cam.pos, cam.look, [0,1,0]);
+      const starts=[5.20,7.80,10.40,13.10,17.80,20.30,22.70,25.10,27.50];
+      let act=0, lProg=0;
+      for(let i=0;i<8;i++){ if(t>=starts[i] && t<starts[i+1]){act=i+1; lProg=(t-starts[i])/(starts[i+1]-starts[i]); break;} }
+      if(t>=27.50) act=9;
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER,fbo); gl.viewport(0,0,1080,1920);
+      gl.clearColor(0.025,0.035,0.060,1.0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+
+      const items=[];
+      for(let n=1;n<=8;n++){
+        const yP=-1.92+(n-1)*0.55;
+        let pos=[0,yP,0], rot=[0,0,0], alpha=0.82, edgeA=0.88, col=COLORS[n], glow=act===n?1.6:0.35;
+        if(t<2.40){
+          col=COLORS[0]; const sh=Math.max(0,Math.min(1,(t-2.0)/0.38));
+          if(n===5){pos=[0,-1.92,0];rot=[0,0,0.04];glow=1.8;}
+          else if(n<=3){pos=[0,-1.92+n*0.55,0];alpha=0.22;edgeA=0.45;col=[0.6,0.75,0.95];}
+          else if(n===4){pos=[0,0.28,0];alpha=0.05;edgeA=0.80+0.20*Math.sin(t*14);}
+          else{rot=[0,0,(n%2===0?1:-1)*0.055];}
+          if(sh>0 && n>=5){const d=n%2===0?1:-1; pos[0]+=d*sh*2.4; pos[2]+=sh*2.6; alpha*=1-sh; edgeA*=1-sh;}
+        }else if(t<5.20){
+          const sw=((t-2.40)/2.6)*8, lit=n<=sw+1;
+          alpha=lit?0.78:0.25; edgeA=lit?0.95:0.30; glow=lit?1.1:0.15;
+        }else if(t<27.50){
+          if(n>act){alpha=0.24;edgeA=0.25;glow=0.1;}
+          else if(n===act){alpha=0.90;edgeA=1.0;glow=1.8; if(n===4&&t<14.50){const du=t<13.90?0:cubicBezier(0.7,0,0.84,0,(t-13.90)/0.60); pos[1]=0.85+(yP-0.85)*du;}}
+          else{alpha=0.55;edgeA=0.45;glow=0.3;}
+        }else if(t>=31.30){
+          const ru=cubicBezier(0.85,0,0.15,1,Math.min(1,(t-31.30)/0.55));
+          if(n<=3){pos[1]=yP+0.55*ru; alpha=0.82*(1-0.65*ru); col=COLORS[n].map((c,i)=>c+(0.6-c)*ru);}
+          else if(n===4){pos[1]=-0.27+0.55*ru; alpha=0.82*(1-0.9*ru); col=COLORS[0];}
+          else if(n===5){pos[1]=0.28-2.20*ru; col=COLORS[5].map((c,i)=>c+(COLORS[0][i]-c)*ru);}
+        }
+        items.push({pos,rot,alpha,edgeA,col,glow});
+      }
+
+      gl.useProgram(slabP); gl.bindVertexArray(slabV);
+      gl.uniformMatrix4fv(gl.getUniformLocation(slabP,"uProj"),false,proj); gl.uniformMatrix4fv(gl.getUniformLocation(slabP,"uView"),false,view);
+      gl.uniform3fv(gl.getUniformLocation(slabP,"uCam"),cam.pos);
+      items.forEach(s=>{ gl.uniformMatrix4fv(gl.getUniformLocation(slabP,"uModel"),false,mat4Model(s.pos,s.rot)); gl.uniform3fv(gl.getUniformLocation(slabP,"uCol"),s.col); gl.uniform1f(gl.getUniformLocation(slabP,"uAlpha"),s.alpha); gl.uniform1f(gl.getUniformLocation(slabP,"uGlow"),s.glow); gl.drawArrays(gl.TRIANGLES,0,slabG.count); });
+
+      gl.disable(gl.CULL_FACE);
+      gl.useProgram(lineP); gl.bindVertexArray(lineV);
+      gl.uniformMatrix4fv(gl.getUniformLocation(lineP,"uProj"),false,proj); gl.uniformMatrix4fv(gl.getUniformLocation(lineP,"uView"),false,view);
+      items.forEach(s=>{ gl.uniformMatrix4fv(gl.getUniformLocation(lineP,"uModel"),false,mat4Model(s.pos,s.rot)); gl.uniform4f(gl.getUniformLocation(lineP,"uColor"),s.col[0],s.col[1],s.col[2],s.edgeA); gl.drawArrays(gl.LINES,0,lineG.count); });
+
+      gl.depthMask(false); gl.blendFunc(gl.SRC_ALPHA,gl.ONE); gl.useProgram(partP); gl.bindVertexArray(partV);
+      let ease=1,pProg=1,burst=0,actA=0,ctr=[0,0,0],pCol=COLORS[4];
+      if(act>=1&&act<=8){ setMorph(Math.max(0,act-2),act-1); pProg=Math.min(1,lProg*2.1); ease=cubicBezier(0.16,1,0.3,1,pProg); burst=Math.sin(pProg*Math.PI)*0.9; ctr=[2.75, 0.15, 0.4]; pCol=COLORS[act]; actA=1; }
+      gl.uniformMatrix4fv(gl.getUniformLocation(partP,"uProj"),false,proj); gl.uniformMatrix4fv(gl.getUniformLocation(partP,"uView"),false,view);
+      gl.uniform1f(gl.getUniformLocation(partP,"uSim"),simT); gl.uniform1f(gl.getUniformLocation(partP,"uEase"),ease); gl.uniform1f(gl.getUniformLocation(partP,"uProg"),pProg);
+      gl.uniform1f(gl.getUniformLocation(partP,"uBurst"),burst); gl.uniform1f(gl.getUniformLocation(partP,"uActiveAlpha"),actA);
+      gl.uniform3fv(gl.getUniformLocation(partP,"uCenter"),ctr); gl.uniform3fv(gl.getUniformLocation(partP,"uCol"),pCol);
+      gl.drawArrays(gl.POINTS,0,TOTAL_P);
+      gl.depthMask(true); gl.disable(gl.DEPTH_TEST);
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,1080,1920); gl.blendFunc(gl.ONE,gl.ZERO);
+      gl.useProgram(postP); gl.bindVertexArray(qV);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,fTex);
+      gl.uniform1i(gl.getUniformLocation(postP,"uTex"),0); gl.uniform1f(gl.getUniformLocation(postP,"uAberr"),cam.aberr); gl.uniform1f(gl.getUniformLocation(postP,"uTime"),t);
+      gl.drawArrays(gl.TRIANGLES,0,6);
+
+      progFill.style.width=`${(t/DURATION)*100}%`;
+      const b=BEATS.find(x=>t>=x.start && t<x.end)||BEATS[BEATS.length-1];
+      stepTag.textContent=b.tag; headMain.textContent=b.head; headAccent.textContent=b.sub; headAccent.style.color=b.col;
+      buildPill.textContent=b.pill; buildPill.style.borderColor=b.col+"88";
+      finaleList.style.display=(t>=27.50 && t<30.90)?"flex":"none";
+      const sub=SUBTITLES.find(([s,e])=>t>=s && t<=e);
+      subText.textContent=sub?sub[2]:""; if(sub) subText.style.color=sub[3];
+    };
+    window.renderAt(0.0);
+  </script>
+</body>
+</html>

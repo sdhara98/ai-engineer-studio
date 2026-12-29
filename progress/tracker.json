@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "mode": "zero-guilt-queue",
+  "timezone": "Asia/Kolkata",
+  "total_sessions": 48,
+  "current_session_id": "S01",
+  "current_area": "Area 01: Backend Foundations",
+  "current_doc": "docs/S01-backend-audit-checklist.md",
+  "status": "not_started",
+  "last_checkin_date": null,
+  "last_completed_date": null,
+  "completed_sessions": [],
+  "sessions_to_revisit": [],
+  "notes": [],
+  "reel_queue": [
+    {
+      "episode": "EP01",
+      "source_session": "INTRO",
+      "title": "Why Most SDEs Learn AI in the Wrong Order (2026 Roadmap)",
+      "status": "blueprint_ready",
+      "file": "instagram-agent-team/sample-ep01-wrong-order.md"
+    }
+  ]
+}
