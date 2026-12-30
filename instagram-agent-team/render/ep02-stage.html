@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>EP02 — Why Your AI /chat API Fails at 50 Users (24s)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px; height: 1920px; overflow: hidden;
+      background: #06080E; color: #F8FAFC;
+      font-family: 'SF Pro Display', 'Inter', -apple-system, sans-serif;
+    }
+    .mono { font-family: 'SF Mono', 'Menlo', ui-monospace, monospace; }
+    .serif { font-family: 'Georgia', serif; font-style: italic; }
+
+    #stage {
+      position: relative; width: 1080px; height: 1920px; overflow: hidden;
+      background: radial-gradient(circle at 50% 28%, #131C30 0%, #070A12 58%, #05070B 100%);
+    }
+    .grid-bg {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    /* Segmented 5-step bar like @sys.design.101 */
+    .seg-bar {
+      position: absolute; top: 192px; left: 90px; right: 90px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+    }
+    .seg { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.14); overflow: hidden; }
+    .seg-fill { height: 100%; width: 0%; background: #38CCFF; }
+
+    /* Top Header Zone */
+    .header { position: absolute; top: 222px; left: 86px; right: 86px; text-align: center; }
+    .badge {
+      display: inline-block; padding: 8px 22px; border-radius: 999px;
+      font-size: 23px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+      margin-bottom: 14px; border: 1.5px solid rgba(255,77,109,0.55);
+      background: rgba(255,77,109,0.15); color: #FF8DA1;
+    }
+    .h-main { font-size: 74px; font-weight: 900; line-height: 1.05; letter-spacing: -0.03em; }
+    .h-sub-wrap { margin-top: 6px; display: flex; justify-content: center; }
+    .h-sub {
+      position: relative; display: inline-block; padding: 2px 18px;
+      font-size: 68px; line-height: 1.08; font-weight: 800;
+    }
+    /* Figma-style selection bounding box from @_devoops */
+    .figma-box {
+      border: 2.5px solid #38CCFF; background: rgba(56,204,255,0.08);
+    }
+    .handle {
+      position: absolute; width: 13px; height: 13px; background: #FFFFFF; border: 2.5px solid #38CCFF;
+    }
+    .tl { top: -7px; left: -7px; } .tr { top: -7px; right: -7px; }
+    .bl { bottom: -7px; left: -7px; } .br { bottom: -7px; right: -7px; }
+
+    /* Center Visual Stage: Live Flow Canvas + Spotlight Terminal */
+    .flow-card {
+      position: absolute; top: 486px; left: 90px; right: 110px; height: 344px;
+      border-radius: 24px; background: rgba(10, 14, 24, 0.94);
+      border: 2px solid rgba(255,255,255,0.13);
+      box-shadow: 0 28px 70px rgba(0,0,0,0.72);
+      overflow: hidden;
+    }
+    #flowCanvas { width: 880px; height: 344px; display: block; }
+
+    .stamp {
+      position: absolute; top: 24px; right: 34px; padding: 6px 18px;
+      border: 4px solid #FF4D6D; border-radius: 10px; color: #FF4D6D;
+      font-size: 26px; font-weight: 900; letter-spacing: 0.08em;
+      transform: rotate(-9deg); background: rgba(255,77,109,0.16);
+      box-shadow: 0 0 24px rgba(255,77,109,0.4); opacity: 0;
+    }
+
+    .code-card {
+      position: absolute; top: 856px; left: 90px; right: 110px;
+      border-radius: 22px; background: rgba(11, 15, 25, 0.96);
+      border: 2px solid rgba(255,255,255,0.12);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.68); overflow: hidden;
+    }
+    .code-bar {
+      height: 52px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between;
+      background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .dots { display: flex; gap: 10px; }
+    .dot { width: 15px; height: 15px; border-radius: 50%; }
+    .code-fn { font-size: 23px; color: rgba(226,232,240,0.75); }
+    .code-body { padding: 22px 26px; display: flex; flex-direction: column; gap: 11px; font-size: 27px; line-height: 1.38; }
+    .cline {
+      padding: 10px 16px; border-radius: 10px; border-left: 5px solid transparent;
+      white-space: pre; overflow: hidden;
+    }
+    .c-bad { background: rgba(255,77,109,0.14); border-left-color: #FF4D6D; color: #FECDD3; }
+    .c-good { background: rgba(20,217,148,0.14); border-left-color: #14D994; color: #D1FAE5; }
+    .c-gold { background: rgba(255,204,56,0.15); border-left-color: #FFCC38; color: #FEF3C7; }
+    .c-dim { opacity: 0.25; }
+
+    /* Zone E Mute-First Kinetic Subtitles (safely centered above IG bottom drawer y=1420) */
+    .sub-zone {
+      position: absolute; top: 1228px; left: 95px; right: 115px; height: 150px;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+    }
+    .sub-pill {
+      display: inline-block; padding: 14px 30px; border-radius: 18px;
+      background: rgba(6, 9, 16, 0.88); border: 1.5px solid rgba(255,255,255,0.14);
+      font-size: 46px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.15;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.95);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="grid-bg"></div>
+
+    <div class="seg-bar">
+      <div class="seg"><div id="s0" class="seg-fill"></div></div>
+      <div class="seg"><div id="s1" class="seg-fill"></div></div>
+      <div class="seg"><div id="s2" class="seg-fill"></div></div>
+      <div class="seg"><div id="s3" class="seg-fill"></div></div>
+      <div class="seg"><div id="s4" class="seg-fill"></div></div>
+    </div>
+
+    <div class="header">
+      <div id="badge" class="badge mono">PROD INCIDENT · HTTP 504</div>
+      <div id="hMain" class="h-main">Your AI /chat fails</div>
+      <div class="h-sub-wrap">
+        <div id="hSub" class="h-sub serif figma-box">
+          at 50 users.
+          <span class="handle tl"></span><span class="handle tr"></span>
+          <span class="handle bl"></span><span class="handle br"></span>
+        </div>
+      </div>
+    </div>
+
+    <div id="flowCard" class="flow-card">
+      <canvas id="flowCanvas" width="880" height="344"></canvas>
+      <div id="stamp" class="stamp mono">504 TIMEOUT</div>
+    </div>
+
+    <div id="codeCard" class="code-card">
+      <div class="code-bar">
+        <div class="dots">
+          <div class="dot" style="background:#FF5F56"></div>
+          <div class="dot" style="background:#FFBD2E"></div>
+          <div class="dot" style="background:#27C93F"></div>
+        </div>
+        <div id="codeFn" class="code-fn mono">chat_route.py</div>
+      </div>
+      <div id="codeBody" class="code-body mono"></div>
+    </div>
+
+    <div class="sub-zone">
+      <div id="subPill" class="sub-pill">Your AI endpoint</div>
+    </div>
+  </div>
+
+  <script>
+    const DURATION = 24.0;
+    // SUBS_PLACEHOLDER will be replaced by measured JSON from ep02_cues.json or fallback
+    let SUBS = /*SUBS_START*/[{"start": 0.08, "end": 1.051, "text": "Your AI endpoint"}, {"start": 1.051, "end": 1.537, "text": "fails at"}, {"start": 1.537, "end": 2.38, "text": "FIFTY USERS."}, {"start": 2.42, "end": 3.822, "text": "30s blocking calls"}, {"start": 3.822, "end": 4.786, "text": "freeze every"}, {"start": 4.786, "end": 5.83, "text": "worker pool."}, {"start": 5.85, "end": 6.436, "text": "Fix 1:"}, {"start": 6.436, "end": 8.193, "text": "Stream SSE tokens"}, {"start": 8.193, "end": 10.03, "text": "in milliseconds."}, {"start": 10.05, "end": 10.427, "text": "Fix 2:"}, {"start": 10.427, "end": 11.632, "text": "Redis token bucket"}, {"start": 11.632, "end": 12.58, "text": "caps bursts."}, {"start": 12.6, "end": 12.925, "text": "Fix 3:"}, {"start": 12.925, "end": 13.9, "text": "Idempotency keys"}, {"start": 13.9, "end": 15.08, "text": "stop 3x retries."}, {"start": 15.1, "end": 16.011, "text": "THE CATCH:"}, {"start": 16.011, "end": 17.429, "text": "Open SSE sockets"}, {"start": 17.429, "end": 19.23, "text": "need async workers."}, {"start": 19.28, "end": 20.198, "text": "Send to your"}, {"start": 20.198, "end": 21.209, "text": "backend lead"}, {"start": 21.209, "end": 23.83, "text": "before prod spikes."}]/*SUBS_END*/;
+
+    const SCENES = [
+      {
+        s: 0.0, e: 2.4, seg: 0, col: "#FF4D6D",
+        badge: "PROD INCIDENT · HTTP 504", bcol: "#FF4D6D",
+        h1: "Your AI /chat fails", h2: "at 50 users.", figma: true, stamp: "504 TIMEOUT",
+        fn: "chat_route.py",
+        lines: [
+          ["c-bad", "@app.post('/chat')"],
+          ["c-bad", "res = openai.chat(msg)  # 28s block!"],
+          ["c-dim", "return res  # never reached under load"]
+        ],
+        mode: "fail_pool"
+      },
+      {
+        s: 2.4, e: 5.8, seg: 1, col: "#FF4D6D",
+        badge: "BOTTLENECK · WORKER EXHAUSTION", bcol: "#FF4D6D",
+        h1: "Every thread freezes", h2: "waiting on LLM.", figma: false, stamp: "POOL 8/8 FULL",
+        fn: "workers.log",
+        lines: [
+          ["c-bad", "WARN: 8/8 gunicorn workers blocked on I/O"],
+          ["c-bad", "ERR:  42 queued reqs exceeded 30s -> 504"],
+          ["c-dim", "FIX:  never hold worker for full reply"]
+        ],
+        mode: "fail_queue"
+      },
+      {
+        s: 5.8, e: 10.0, seg: 2, col: "#14D994",
+        badge: "FIX 01 // SSE STREAMING", bcol: "#14D994",
+        h1: "Stream tokens fast", h2: "in ~180ms TTFT.", figma: false, stamp: "",
+        fn: "stream_chat.py",
+        lines: [
+          ["c-dim", "- return openai.chat(prompt)"],
+          ["c-good", "+ return StreamingResponse(sse_gen(prompt))"],
+          ["c-good", "+ timeout = TokenReadTimeout(5.0)  # chunk"]
+        ],
+        mode: "sse_flow"
+      },
+      {
+        s: 10.0, e: 12.55, seg: 3, col: "#38CCFF",
+        badge: "FIX 02 // REDIS TOKEN BUCKET", bcol: "#38CCFF",
+        h1: "Cap user bursts", h2: "before 429 crash.", figma: false, stamp: "",
+        fn: "rate_limit.py",
+        lines: [
+          ["c-dim", "def chat_endpoint(user_id):"],
+          ["c-good", "+ if not redis_bucket.allow(user_id, 20):"],
+          ["c-gold", "+     raise HTTPException(429, retry=10)"]
+        ],
+        mode: "rate_limit"
+      },
+      {
+        s: 12.55, e: 15.05, seg: 3, col: "#2EE6D1",
+        badge: "FIX 03 // IDEMPOTENCY KEY", bcol: "#2EE6D1",
+        h1: "Stop 3x charges", h2: "on mobile retries.", figma: false, stamp: "",
+        fn: "idempotency.py",
+        lines: [
+          ["c-dim", "req_key = headers['Idempotency-Key']"],
+          ["c-good", "+ if cached := redis.get(req_key):"],
+          ["c-gold", "+     return cached  # zero extra LLM cost"]
+        ],
+        mode: "idemp"
+      },
+      {
+        s: 15.05, e: 19.2, seg: 4, col: "#FFCC38",
+        badge: "SENIOR CATCH // THE TRADE-OFF", bcol: "#FFCC38",
+        h1: "Sockets stay open", h2: "longer with SSE.", figma: false, stamp: "",
+        fn: "uvicorn_prod.sh",
+        lines: [
+          ["c-gold", "! Beware sync WSGI: ties 1 thread per user"],
+          ["c-good", "+ uvicorn app:api --worker-class async"],
+          ["c-good", "+ max_stream_sec = 90  # guard idle FDs"]
+        ],
+        mode: "catch_sockets"
+      },
+      {
+        s: 19.2, e: 24.05, seg: 4, col: "#38CCFF",
+        badge: "BACKEND AUDIT · DAY 02", bcol: "#38CCFF",
+        h1: "Send this to your", h2: "backend lead.", figma: true, stamp: "",
+        fn: "checklist.md",
+        lines: [
+          ["c-good", "01: SSE streaming + chunk read timeouts"],
+          ["c-good", "02: Redis token bucket + Idempotency-Key"],
+          ["c-gold", "03: Async ASGI workers (zero 504 freeze)"]
+        ],
+        mode: "sse_flow"
+      }
+    ];
+
+    const canvas = document.getElementById("flowCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function drawBox(x, y, w, h, title, sub, stroke, fill) {
+      ctx.save();
+      ctx.fillStyle = fill || "#0E1422";
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 16);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#F8FAFC";
+      ctx.font = "800 22px 'SF Pro Display', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(title, x + w / 2, y + h / 2 - 4);
+      ctx.fillStyle = stroke;
+      ctx.font = "700 17px 'SF Mono', monospace";
+      ctx.fillText(sub, x + w / 2, y + h / 2 + 24);
+      ctx.restore();
+    }
+
+    function drawPacket(x, y, r, col) {
+      ctx.save();
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawFlow(mode, t, dt) {
+      ctx.clearRect(0, 0, 880, 344);
+      // Subtle horizontal track guide
+      ctx.strokeStyle = "rgba(255,255,255,0.12)";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 8]);
+      ctx.beginPath();
+      ctx.moveTo(190, 172);
+      ctx.lineTo(690, 172);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (mode === "fail_pool" || mode === "fail_queue") {
+        // Pile-up red packets jamming between Client and Worker
+        for (let i = 0; i < 6; i++) {
+          const p = ((t * 1.4 + i * 0.16) % 1.0);
+          const x = 224 + Math.min(104, p * 125);
+          const y = 140 + ((i % 3) - 1) * 30;
+          drawPacket(x, y, 8, p > 0.65 ? "#FF4D6D" : "#38CCFF");
+        }
+        drawBox(38, 114, 176, 116, "50 Users", "POST /chat", "#38CCFF");
+        drawBox(340, 104, 210, 136, "API Workers", mode === "fail_pool" ? "BLOCKED 28s" : "8 / 8 BUSY", "#FF4D6D", "#24111D");
+        drawBox(666, 114, 176, 116, "LLM Model", "504 TIMEOUT", "#FF4D6D");
+      } else if (mode === "sse_flow") {
+        // Fast green tokens streaming back behind/between nodes
+        for (let i = 0; i < 5; i++) {
+          const p = ((t * 1.9 + i * 0.20) % 1.0);
+          const x = 656 - p * 432;
+          drawPacket(x, 172 + Math.sin(p * 12) * 8, 8, "#14D994");
+        }
+        drawBox(38, 114, 176, 116, "Client UI", "180ms TTFT", "#14D994");
+        drawBox(340, 104, 210, 136, "SSE Stream", "ASYNC WORKER", "#14D994", "#0E2623");
+        drawBox(666, 114, 176, 116, "LLM Engine", "TOKEN FLOW", "#38CCFF");
+      } else if (mode === "rate_limit") {
+        for (let i = 0; i < 4; i++) {
+          const p = ((t * 1.5 + i * 0.25) % 1.0);
+          drawPacket(220 + p * 438, 152, 7.5, "#14D994");
+          // Deflected spike packet dropping downward
+          drawPacket(230 + p * 110, 198 + p * 95, 7, "#FF4D6D");
+        }
+        drawBox(38, 114, 176, 116, "Burst Spike", "120 req/s", "#FFCC38");
+        drawBox(340, 104, 210, 136, "Redis Bucket", "20 / MIN CAP", "#38CCFF", "#102330");
+        drawBox(666, 114, 176, 116, "Clean Traffic", "PROTECTED", "#14D994");
+      } else if (mode === "idemp") {
+        const p = (dt * 1.2) % 1.0;
+        drawPacket(224 + p * 110, 172, 9, "#FFCC38");
+        drawBox(38, 114, 176, 116, "Retry x3", "key=req_94", "#FFCC38");
+        drawBox(340, 104, 210, 136, "Idempotency", "CACHE HIT", "#2EE6D1", "#0F292B");
+        drawBox(666, 114, 176, 116, "LLM Call", "RAN ONCE", "#14D994");
+        ctx.fillStyle = "#2EE6D1";
+        ctx.font = "800 20px 'SF Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("DEDUPED -> $0 EXTRA", 445, 290);
+      } else {
+        const p = (t * 1.1) % 1.0;
+        drawPacket(224 + p * 432, 172, 8, "#FFCC38");
+        drawBox(38, 114, 176, 116, "Open SSE", "FD / SOCKET", "#FFCC38");
+        drawBox(340, 104, 210, 136, "ASGI Pool", "NON-BLOCKING", "#FFCC38", "#252014");
+        drawBox(666, 114, 176, 116, "Hard Timeout", "MAX 90 SEC", "#14D994");
+      }
+    }
+
+    const badge = document.getElementById("badge"), hMain = document.getElementById("hMain"), hSub = document.getElementById("hSub");
+    const stamp = document.getElementById("stamp"), codeFn = document.getElementById("codeFn"), codeBody = document.getElementById("codeBody");
+    const flowCard = document.getElementById("flowCard"), subPill = document.getElementById("subPill");
+
+    window.renderAt = function(t) {
+      const sc = SCENES.find(x => t >= x.s && t < x.e) || SCENES[SCENES.length - 1];
+      const dt = t - sc.s;
+
+      // Update 5-segment progress bar
+      const ranges = [[0,2.4],[2.4,5.8],[5.8,10.0],[10.0,15.05],[15.05,24.0]];
+      ranges.forEach(([a,b], idx) => {
+        const el = document.getElementById("s" + idx);
+        const pct = t >= b ? 100 : (t <= a ? 0 : ((t - a) / (b - a)) * 100);
+        el.style.width = pct + "%";
+        el.style.background = sc.col;
+      });
+
+      badge.textContent = sc.badge;
+      badge.style.color = sc.bcol;
+      badge.style.borderColor = sc.bcol + "88";
+      badge.style.background = sc.bcol + "1F";
+
+      hMain.textContent = sc.h1;
+      hSub.childNodes[0].textContent = sc.h2 + " ";
+      hSub.style.color = sc.col;
+      hSub.className = "h-sub serif" + (sc.figma ? " figma-box" : "");
+      Array.from(hSub.querySelectorAll(".handle")).forEach(el => el.style.display = sc.figma ? "block" : "none");
+
+      flowCard.style.borderColor = sc.col + "55";
+      stamp.textContent = sc.stamp;
+      stamp.style.opacity = sc.stamp ? String(Math.min(1, dt / 0.18)) : "0";
+
+      codeFn.textContent = sc.fn;
+      codeBody.innerHTML = sc.lines.map(([cls, txt]) => `<div class="cline ${cls}">${txt}</div>`).join("");
+
+      drawFlow(sc.mode, t, dt);
+
+      const activeSub = SUBS.find(x => t >= x.start && t <= x.end) || SUBS[SUBS.length - 1];
+      const words = activeSub.text.split(" ");
+      const last = words.pop();
+      subPill.innerHTML = `${words.join(" ")} <span style="color:${sc.col === '#FF4D6D' ? '#FF758F' : '#FFCC38'}">${last}</span>`;
+    };
+    window.renderAt(0.0);
+  </script>
+</body>
+</html>

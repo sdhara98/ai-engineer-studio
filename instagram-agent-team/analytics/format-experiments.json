@@ -13,7 +13,7 @@
       "hook_type": "Architectural Dependency",
       "instagram_media_id": "17963220933274583",
       "instagram_url": "https://www.instagram.com/reel/DhibR_7Bs20/",
-      "stats": { "views": null, "avg_watch_sec": null, "completion_pct": null, "saves": null, "shares": null }
+      "stats": { "views": 26, "reach": 19, "non_follower_pct": 84.6, "likes": 2, "comments": 0, "saves": 0, "shares": 0, "captured_at": "2026-12-30T23:21:00+05:30" }
     },
     {
       "id": "B",
@@ -24,7 +24,7 @@
       "hook_type": "Prod Incident / Real Code",
       "instagram_media_id": "18171878422493208",
       "instagram_url": "https://www.instagram.com/reel/DhiZ8G7Beke/",
-      "stats": { "views": null, "avg_watch_sec": null, "completion_pct": null, "saves": null, "shares": null }
+      "stats": { "views": 33, "reach": 24, "non_follower_pct": 90.9, "likes": 2, "comments": 0, "saves": 0, "shares": 0, "captured_at": "2026-12-30T23:21:00+05:30" }
     },
     {
       "id": "C",
@@ -35,7 +35,7 @@
       "hook_type": "High-Tempo Contrarian",
       "instagram_media_id": "18056798759827523",
       "instagram_url": "https://www.instagram.com/reel/Dhia7XBhVCM/",
-      "stats": { "views": null, "avg_watch_sec": null, "completion_pct": null, "saves": null, "shares": null }
+      "stats": { "views": 31, "reach": 27, "non_follower_pct": 90.3, "likes": 2, "comments": 0, "saves": 0, "shares": 0, "captured_at": "2026-12-30T23:21:00+05:30" }
     },
     {
       "id": "D",
@@ -46,8 +46,9 @@
       "hook_type": "Save-Bait Blueprint",
       "instagram_media_id": "17958726999346498",
       "instagram_url": "https://www.instagram.com/reel/DhibNeLKFee/",
-      "stats": { "views": null, "avg_watch_sec": null, "completion_pct": null, "saves": null, "shares": null }
+      "stats": { "views": 10, "reach": 4, "non_follower_pct": 62.5, "likes": 2, "comments": 0, "saves": 0, "shares": 0, "captured_at": "2026-12-30T23:21:00+05:30" }
     }
   ],
-  "winner_format_id": null
+  "winner_format_id": "B+C_hybrid",
+  "analysis_notes": "Formats B (33 views, 90.9% non-follower reach) and C (31 views, 90.3% non-follower reach) beat Bento Grid D (10 views) by 3x on non-follower reach. For EP02+, fuse Format B real prod bug/code + Format C kinetic pacing + animated packet diagrams + word-synced captions targeting concrete SDE bugs to unlock Saves and DM Shares."
 }

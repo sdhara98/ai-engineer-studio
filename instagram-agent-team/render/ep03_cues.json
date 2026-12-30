@@ -1,0 +1,111 @@
+{
+  "episode": "EP03",
+  "duration": 23.0,
+  "subtitles": [
+    {
+      "start": 0.06,
+      "end": 1.046,
+      "text": "Stop parsing"
+    },
+    {
+      "start": 1.046,
+      "end": 1.764,
+      "text": "JSON from"
+    },
+    {
+      "start": 1.764,
+      "end": 2.83,
+      "text": "RAW LLM TEXT."
+    },
+    {
+      "start": 2.82,
+      "end": 3.96,
+      "text": "Polite prompts leak"
+    },
+    {
+      "start": 3.96,
+      "end": 5.099,
+      "text": "markdown backticks"
+    },
+    {
+      "start": 5.099,
+      "end": 6.2,
+      "text": "and CRASH parsers."
+    },
+    {
+      "start": 6.18,
+      "end": 6.697,
+      "text": "Fix 1:"
+    },
+    {
+      "start": 6.697,
+      "end": 8.974,
+      "text": "Enforce response_format"
+    },
+    {
+      "start": 8.974,
+      "end": 10.6,
+      "text": "strict schema."
+    },
+    {
+      "start": 10.65,
+      "end": 10.978,
+      "text": "Fix 2:"
+    },
+    {
+      "start": 10.978,
+      "end": 11.634,
+      "text": "Strict tool"
+    },
+    {
+      "start": 11.634,
+      "end": 12.83,
+      "text": "schema validation."
+    },
+    {
+      "start": 12.88,
+      "end": 13.184,
+      "text": "Fix 3:"
+    },
+    {
+      "start": 13.184,
+      "end": 14.098,
+      "text": "Freeze prefix for"
+    },
+    {
+      "start": 14.098,
+      "end": 15.03,
+      "text": "prompt caching."
+    },
+    {
+      "start": 15.05,
+      "end": 15.833,
+      "text": "THE CATCH:"
+    },
+    {
+      "start": 15.833,
+      "end": 16.965,
+      "text": "Nested schemas"
+    },
+    {
+      "start": 16.965,
+      "end": 18.96,
+      "text": "spike latency \u2014 stay flat."
+    },
+    {
+      "start": 18.88,
+      "end": 20.126,
+      "text": "Send to whoever"
+    },
+    {
+      "start": 20.126,
+      "end": 21.181,
+      "text": "still writes"
+    },
+    {
+      "start": 21.181,
+      "end": 22.83,
+      "text": "JSON REGEX."
+    }
+  ]
+}

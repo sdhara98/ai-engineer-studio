@@ -1,0 +1,111 @@
+{
+  "episode": "EP02",
+  "duration": 24.0,
+  "subtitles": [
+    {
+      "start": 0.08,
+      "end": 1.051,
+      "text": "Your AI endpoint"
+    },
+    {
+      "start": 1.051,
+      "end": 1.537,
+      "text": "fails at"
+    },
+    {
+      "start": 1.537,
+      "end": 2.38,
+      "text": "FIFTY USERS."
+    },
+    {
+      "start": 2.42,
+      "end": 3.822,
+      "text": "30s blocking calls"
+    },
+    {
+      "start": 3.822,
+      "end": 4.786,
+      "text": "freeze every"
+    },
+    {
+      "start": 4.786,
+      "end": 5.83,
+      "text": "worker pool."
+    },
+    {
+      "start": 5.85,
+      "end": 6.436,
+      "text": "Fix 1:"
+    },
+    {
+      "start": 6.436,
+      "end": 8.193,
+      "text": "Stream SSE tokens"
+    },
+    {
+      "start": 8.193,
+      "end": 10.03,
+      "text": "in milliseconds."
+    },
+    {
+      "start": 10.05,
+      "end": 10.427,
+      "text": "Fix 2:"
+    },
+    {
+      "start": 10.427,
+      "end": 11.632,
+      "text": "Redis token bucket"
+    },
+    {
+      "start": 11.632,
+      "end": 12.58,
+      "text": "caps bursts."
+    },
+    {
+      "start": 12.6,
+      "end": 12.925,
+      "text": "Fix 3:"
+    },
+    {
+      "start": 12.925,
+      "end": 13.9,
+      "text": "Idempotency keys"
+    },
+    {
+      "start": 13.9,
+      "end": 15.08,
+      "text": "stop 3x retries."
+    },
+    {
+      "start": 15.1,
+      "end": 16.011,
+      "text": "THE CATCH:"
+    },
+    {
+      "start": 16.011,
+      "end": 17.429,
+      "text": "Open SSE sockets"
+    },
+    {
+      "start": 17.429,
+      "end": 19.23,
+      "text": "need async workers."
+    },
+    {
+      "start": 19.28,
+      "end": 20.198,
+      "text": "Send to your"
+    },
+    {
+      "start": 20.198,
+      "end": 21.209,
+      "text": "backend lead"
+    },
+    {
+      "start": 21.209,
+      "end": 23.83,
+      "text": "before prod spikes."
+    }
+  ]
+}
