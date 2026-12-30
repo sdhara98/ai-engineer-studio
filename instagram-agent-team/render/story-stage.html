@@ -65,6 +65,17 @@
       background: rgba(255, 204, 56, 0.14); border: 2px solid #FFCC38;
       box-shadow: 0 0 34px rgba(255, 204, 56, 0.22);
     }
+    .row-danger {
+      background: rgba(255, 77, 109, 0.14); border: 2px solid #FF4D6D;
+      box-shadow: 0 0 30px rgba(255, 77, 109, 0.20);
+    }
+    .pipe-box {
+      margin-top: 26px; width: 100%; padding: 24px 28px; border-radius: 20px;
+      background: rgba(13, 18, 30, 0.92); border: 1.5px solid rgba(56, 204, 255, 0.28);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .pipe-row { display: flex; align-items: center; justify-content: space-between; font-size: 23px; font-weight: 700; }
+    .pipe-tag { padding: 6px 14px; border-radius: 10px; font-size: 20px; font-weight: 800; }
     .row-left { display: flex; align-items: center; gap: 18px; }
     .row-num { font-size: 24px; font-weight: 800; width: 46px; }
     .row-title { font-size: 30px; font-weight: 800; color: #FFFFFF; }
@@ -119,18 +130,57 @@
   </div>
 
   <script>
-    const LAYERS = [
-      ["01", "Backend Audit", "SSE · Retries · Rate Limits", "#14D994", false],
-      ["02", "LLM Internals", "JSON Mode · Prompt Cache", "#38CCFF", false],
-      ["03", "Production RAG", "Hybrid + Rerank + Cite", "#B394FF", false],
-      ["04", "Early Evals ★", "20-Q Gate BEFORE Agents", "#FFCC38", true],
-      ["05", "AI Agents + MCP", "Bounded Tools + Confirm", "#2EE6D1", false],
-      ["06", "AI System Design", "Router · Semantic Cache", "#5C9EFF", false],
-      ["07", "AI Security", "OWASP LLM01 · Sandbox", "#FF577A", false],
-      ["08", "Scale & Deploy", "vLLM · Cost / 1K Reqs", "#E2E8F0", false]
-    ];
+    const STORIES = {
+      start_here: {
+        pill: "@learnai4all · START HERE",
+        head: "Backend SDE to",
+        sub: "AI Engineer.",
+        subColor: "#FFCC38",
+        desc: "8 production layers · 160 concepts · 8 weekend builds. Start in exact build order:",
+        rows: [
+          ["01", "Backend Audit", "SSE · Retries · Rate Limits", "#14D994", ""],
+          ["02", "LLM Internals", "JSON Mode · Prompt Cache", "#38CCFF", ""],
+          ["03", "Production RAG", "Hybrid + Rerank + Cite", "#B394FF", ""],
+          ["04", "Early Evals ★", "20-Q Gate BEFORE Agents", "#FFCC38", "row-highlight"],
+          ["05", "AI Agents + MCP", "Bounded Tools + Confirm", "#2EE6D1", ""],
+          ["06", "AI System Design", "Router · Semantic Cache", "#5C9EFF", ""],
+          ["07", "AI Security", "OWASP LLM01 · Sandbox", "#FF577A", ""],
+          ["08", "Scale & Deploy", "vLLM · Cost / 1K Reqs", "#E2E8F0", ""]
+        ],
+        footerHtml: "",
+        cta: "Watch Episode 01 Reels on the grid ↓"
+      },
+      ep02_504: {
+        pill: "@learnai4all · EP02 CHEAT SHEET",
+        head: "Why AI /chat Hits",
+        sub: "504 Timeouts.",
+        subColor: "#FF4D6D",
+        desc: "One 30s blocking LLM call stalls 50 concurrent users. Save this production fix checklist:",
+        rows: [
+          ["00", "Blocking HTTP", "8/8 workers freeze -> 504", "#FF4D6D", "row-danger"],
+          ["01", "SSE Streaming", "First token ~180ms TTFT", "#14D994", ""],
+          ["02", "Redis Token Bucket", "Cap bursts -> clean 429", "#38CCFF", ""],
+          ["03", "Idempotency Key", "Dedupe mobile retries -> $0", "#2EE6D1", ""],
+          ["!!", "Senior Catch ★", "Async ASGI + 90s hard limit", "#FFCC38", "row-highlight"]
+        ],
+        footerHtml: `
+          <div class="pipe-box mono">
+            <div class="pipe-row">
+              <span class="pipe-tag" style="background:rgba(255,77,109,0.16);color:#FF4D6D;">BEFORE</span>
+              <span style="color:#FDA4AF;">50 users ──► 8/8 busy ──► 504 Error</span>
+            </div>
+            <div class="pipe-row">
+              <span class="pipe-tag" style="background:rgba(20,217,148,0.16);color:#14D994;">AFTER</span>
+              <span style="color:#A7F3D0;">Limit + Key ──► Async SSE (180ms)</span>
+            </div>
+          </div>
+        `,
+        cta: "Watch the full EP02 Reel on the grid ↓"
+      }
+    };
 
-    window.renderStory = function() {
+    window.renderStory = function(mode) {
+      const cfg = STORIES[mode] || STORIES.start_here;
       const pill = document.getElementById("pill");
       const head = document.getElementById("head");
       const sub = document.getElementById("sub");
@@ -138,13 +188,14 @@
       const mount = document.getElementById("bodyMount");
       const cta = document.getElementById("footCta");
 
-      pill.textContent = "@learnai4all · START HERE";
-      head.textContent = "Backend SDE to";
-      sub.textContent = "AI Engineer.";
-      desc.textContent = "8 production layers · 160 concepts · 8 weekend builds. Start in exact build order:";
+      pill.textContent = cfg.pill;
+      head.textContent = cfg.head;
+      sub.textContent = cfg.sub;
+      sub.style.color = cfg.subColor;
+      desc.textContent = cfg.desc;
       mount.innerHTML = `<div class="stack-list">${
-        LAYERS.map(([n, t, s, col, hl]) => `
-          <div class="row ${hl ? "row-highlight" : ""}">
+        cfg.rows.map(([n, t, s, col, cls]) => `
+          <div class="row ${cls}">
             <div class="row-left">
               <div class="row-num mono" style="color:${col}">${n}</div>
               <div class="row-title">${t}</div>
@@ -152,11 +203,11 @@
             <div class="row-tag mono">${s}</div>
           </div>
         `).join("")
-      }</div>`;
-      cta.textContent = "Watch Episode 01 Reels on the grid ↓";
+      }</div>${cfg.footerHtml}`;
+      cta.textContent = cfg.cta;
     };
 
-    window.renderStory("start_here");
+    window.renderStory("ep02_504");
   </script>
 </body>
 </html>

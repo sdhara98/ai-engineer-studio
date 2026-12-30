@@ -25,12 +25,13 @@ def main():
         time.sleep(0.5)
 
         cards = [
-            ("start_here", os.path.join(OUT_DIR, "story-01-start-here.png")),
+            ("start_here", "jpeg", 94, os.path.join(OUT_DIR, "story-01-start-here.jpg")),
+            ("ep02_504", "jpeg", 94, os.path.join(OUT_DIR, "story-02-ep02-504.jpg")),
         ]
-        for mode, out_path in cards:
+        for mode, fmt, qual, out_path in cards:
             ws.call("Runtime.evaluate", {"expression": f"window.renderStory('{mode}')", "returnByValue": True})
-            time.sleep(0.2)
-            shot = ws.call("Page.captureScreenshot", {"format": "png", "fromSurface": True})
+            time.sleep(0.25)
+            shot = ws.call("Page.captureScreenshot", {"format": fmt, "quality": qual, "fromSurface": True})
             with open(out_path, "wb") as f:
                 f.write(base64.b64decode(shot["data"]))
             print(f"Wrote {out_path}")
