@@ -1,0 +1,79 @@
+{
+  "account": "@learnai4all",
+  "timezone": "Asia/Kolkata",
+  "publish_time_local": "19:30",
+  "items": [
+    {
+      "episode": "EP03",
+      "date": "2026-12-31",
+      "sessions": "S06 + S07",
+      "title": "Stop Parsing LLM JSON With Regex",
+      "reel_file": "instagram-agent-team/render/ep03-stop-regex-llm-json.mp4",
+      "reel_url": "https://raw.githubusercontent.com/sdhara98/ai-engineer-studio/main/instagram-agent-team/render/ep03-stop-regex-llm-json.mp4",
+      "story_file": "instagram-agent-team/assets/story-03-ep03-json.jpg",
+      "story_url": "https://raw.githubusercontent.com/sdhara98/ai-engineer-studio/main/instagram-agent-team/assets/story-03-ep03-json.jpg",
+      "caption": "Begging an LLM \"return ONLY JSON\" works in demos \u2014 and crashes in production. Here is the clean fix:\n\n\u274c Bug: Regex + prompt-only JSON\nModels still wrap JSON in \"Sure! Here is your output: ```json ...```\" or miss trailing commas -> `JSONDecodeError`.\n\n\u2705 Fix 1: Strict Structured Outputs (`response_format`)\nConstrained decoding restricts next-token sampling directly against your JSON Schema so malformed output can't be emitted.\n\n\u2705 Fix 2: Strict Tool / Function Schemas\nValidate argument types (`enum`, `required`, `additionalProperties: false`) before touching your database.\n\n\u2705 Fix 3: Freeze System Prompt + Schema First\nKeep static instructions & schemas identical at the front of every request to hit KV prefix caching (cheaper & faster reads).\n\n\u26a0\ufe0f The Catch:\nDeeply nested objects and huge regex/enum fields slow first-token latency \u2014 keep schemas flat and typed.\n\nSend this to someone on your team still stripping markdown backticks before `json.loads()` \u2014 and save for your next LLM app.\n\nDo you prefer Pydantic schemas or strict tool calling for structured output?\n\n#AIEngineering #LLM #PromptEngineering #Python #SoftwareEngineering #SystemDesign #GenerativeAI",
+      "media_status": "ready_for_preview"
+    },
+    {
+      "episode": "EP04",
+      "date": "2026-01-01",
+      "sessions": "S11 + S12",
+      "title": "Why Vector Search Misses SKU-904 & ERR-42",
+      "reel_file": "instagram-agent-team/render/ep04-hybrid-search-rag.mp4",
+      "reel_url": "https://raw.githubusercontent.com/sdhara98/ai-engineer-studio/main/instagram-agent-team/render/ep04-hybrid-search-rag.mp4",
+      "story_file": "instagram-agent-team/assets/story-04-ep04-hybrid-search-rag.jpg",
+      "story_url": "https://raw.githubusercontent.com/sdhara98/ai-engineer-studio/main/instagram-agent-team/assets/story-04-ep04-hybrid-search-rag.jpg",
+      "caption": "Your RAG bot sounds fluent \u2014 then fails completely when users search `SKU-904` or `ERR-42`. Here is the fix:\n\n\u274c Bug: Vector-only cosine similarity\nEmbeddings compress meaning into smooth vectors, often ranking vague paragraphs above exact product IDs, dates, or error codes.\n\n\u2705 Fix 1: Dual Retrieval (BM25 + pgvector)\nRun exact lexical matching alongside semantic vector search so both synonyms and literal IDs survive.\n\n\u2705 Fix 2: Reciprocal Rank Fusion (RRF)\nMerge both ranked lists cleanly without fragile raw score normalization.\n\n\u2705 Fix 3: Cross-Encoder Rerank (Top-5)\nScore the top candidate pairs together before stuffing chunks into the prompt.\n\n\u26a0\ufe0f The Catch:\nRunning a cross-encoder on 50\u2013100 docs adds hundreds of milliseconds to TTFT \u2014 cap candidate inputs around `top_k=20`.\n\nSend this to a teammate still debugging pure cosine search \u2014 and save for your next RAG build.\n\nQuick check: pgvector or dedicated vector DB in prod?\n\n#AIEngineering #RAG #VectorDatabase #Postgres #SoftwareEngineering #SystemDesign #LLM",
+      "media_status": "ready_for_preview"
+    },
+    {
+      "episode": "EP05",
+      "date": "2026-01-02",
+      "sessions": "S13 + S14",
+      "title": "Why RAG Hallucinates Answers It Never Read",
+      "reel_file": "instagram-agent-team/render/ep05-rag-chunking-citations.mp4",
+      "reel_url": "https://raw.githubusercontent.com/sdhara98/ai-engineer-studio/main/instagram-agent-team/render/ep05-rag-chunking-citations.mp4",
+      "story_file": "instagram-agent-team/assets/story-05-ep05-rag-chunking-citations.jpg",
+      "story_url": "https://raw.githubusercontent.com/sdhara98/ai-engineer-studio/main/instagram-agent-team/assets/story-05-ep05-rag-chunking-citations.jpg",
+      "caption": "Blindly splitting PDFs every 500 characters silently breaks tables, exceptions, and rules in half. Here is how to stop RAG hallucinations:\n\n\u274c Bug: Fixed-length chunking\nCutting right before *\"except on legacy plans\"* makes the retrieved slice say the exact opposite of your document.\n\n\u2705 Fix 1: Parent-Child Chunking\nEmbed small ~200\u2013300 token child chunks for laser-sharp retrieval \u2014 then pass the full parent section into the LLM context.\n\n\u2705 Fix 2: Contextual Prefix Headers\nPrepend `[Doc Title \u00b7 Section \u00b7 Effective Date]` to each chunk before embedding so orphaned rows never lose scope.\n\n\u2705 Fix 3: Strict Inline `[page]` Citations\nInstruct the model to attach verifiable chunk/page IDs per claim or reply *\"Not found in sources\"*.\n\n\u26a0\ufe0f The Catch:\nUsing an LLM to summarize context per chunk adds ingestion token cost \u2014 turn on prompt prefix caching per document and ingest incrementally by file hash.\n\nSend this to someone on your team still debugging hallucinated RAG replies \u2014 and save for your pipeline build.\n\nWhat chunking strategy worked best on your docs?\n\n#AIEngineering #RAG #GenerativeAI #SoftwareEngineering #LLM #Python #ProductionAI",
+      "media_status": "ready_for_preview"
+    },
+    {
+      "episode": "EP06",
+      "date": "2026-01-03",
+      "sessions": "S23 + S25",
+      "title": "Changed 1 Prompt Line \u2014 Broke 10 Prod Queries",
+      "reel_file": "instagram-agent-team/render/ep06-early-evals-ci-gate.mp4",
+      "reel_url": "https://raw.githubusercontent.com/sdhara98/ai-engineer-studio/main/instagram-agent-team/render/ep06-early-evals-ci-gate.mp4",
+      "story_file": "instagram-agent-team/assets/story-06-ep06-early-evals-ci-gate.jpg",
+      "story_url": "https://raw.githubusercontent.com/sdhara98/ai-engineer-studio/main/instagram-agent-team/assets/story-06-ep06-early-evals-ci-gate.jpg",
+      "caption": "Every AI team learns this the hard way: editing one \"harmless\" line in a system prompt silently breaks 10 older use cases.\n\n\u274c Bug: \"Looks good to me\" prompt testing\nTesting 3 happy-path prompts in chat tells you nothing about regressions on noisy real queries.\n\n\u2705 Fix 1: Build a 20-Question Golden Set\nCollect 20 real production/bug cases right after RAG (before building complex agents).\n\n\u2705 Fix 2: Deterministic + Faithfulness CI Gate\nAssert schema validity, retrieval recall, and groundedness scores on every PR.\n\n\u2705 Fix 3: Trace Every Run\nLog prompt version + retrieved docs + final score so debugging takes minutes.\n\n\u26a0\ufe0f The Catch:\nLLM-as-a-judge prompts can drift across model updates and favor verbose replies \u2014 audit 20 scores against your own labels each week.\n\nSend this to a teammate still testing prompts by hand \u2014 and save before touching your system prompt.\n\nHow big is your golden eval suite right now?\n\n#AIEngineering #LLMOps #Evals #SoftwareEngineering #RAG #CI #ProductionAI",
+      "media_status": "story_ready_audio_pending_tts_reset"
+    },
+    {
+      "episode": "EP07",
+      "date": "2026-01-04",
+      "sessions": "S17 + S18",
+      "title": "Why AI Agents Double-Book & Burn $4 Loops",
+      "reel_file": "instagram-agent-team/render/ep07-agent-guardrails-mcp.mp4",
+      "reel_url": "https://raw.githubusercontent.com/sdhara98/ai-engineer-studio/main/instagram-agent-team/render/ep07-agent-guardrails-mcp.mp4",
+      "story_file": "instagram-agent-team/assets/story-07-ep07-agent-guardrails-mcp.jpg",
+      "story_url": "https://raw.githubusercontent.com/sdhara98/ai-engineer-studio/main/instagram-agent-team/assets/story-07-ep07-agent-guardrails-mcp.jpg",
+      "caption": "Never wire a `while True` agent straight into production write APIs. One slow timeout can trigger triple bookings or triple refunds.\n\n\u274c Bug: Unbounded tool loops\nIf a write tool succeeds server-side before timing out, the LLM sees an error and happily calls it 3 more times.\n\n\u2705 Fix 1: Hard `max_steps=6` & Token Budget\nGive every loop an explicit turn cap and clean fallback reply when exhausted.\n\n\u2705 Fix 2: Typed MCP Contracts + Idempotency Key\nPass a stable `idempotency_key` on writes so duplicate tool retries become harmless no-ops.\n\n\u2705 Fix 3: Human-in-the-Loop Gate on Mutations\nLet read/search tools run autonomously, and pause right before send/charge/delete actions.\n\n\u26a0\ufe0f The Catch:\nAsking approval on 10 tiny actions creates popup fatigue \u2014 batch all proposed writes into one clean preview diff first.\n\nSend this to a teammate building autonomous agents \u2014 and save for your MCP build.\n\nShould agents ask confirmation once per plan or per write tool?\n\n#AIEngineering #AIAgents #MCP #SystemDesign #SoftwareEngineering #LLM #ProductionAI",
+      "media_status": "story_ready_audio_pending_tts_reset"
+    },
+    {
+      "episode": "EP08",
+      "date": "2026-01-05",
+      "sessions": "S29 + S30",
+      "title": "Why Sending 'Hi' to Frontier Models Ruins Margin",
+      "reel_file": "instagram-agent-team/render/ep08-llm-gateway-routing-cache.mp4",
+      "reel_url": "https://raw.githubusercontent.com/sdhara98/ai-engineer-studio/main/instagram-agent-team/render/ep08-llm-gateway-routing-cache.mp4",
+      "story_file": "instagram-agent-team/assets/story-08-ep08-llm-gateway-routing-cache.jpg",
+      "story_url": "https://raw.githubusercontent.com/sdhara98/ai-engineer-studio/main/instagram-agent-team/assets/story-08-ep08-llm-gateway-routing-cache.jpg",
+      "caption": "Running every greeting, classification, and extraction call through your most expensive frontier model ruins margins and creates a single point of failure.\n\n\u274c Bug: Single-model monolith\nOne 429 rate-limit takes down your whole product \u2014 while trivial tasks pay full frontier prices.\n\n\u2705 Fix 1: Tiered Model Router\nRoute classification, formatting, and simple Q&A to fast mini/flash models; reserve frontier models for complex reasoning.\n\n\u2705 Fix 2: Automatic Fallback Chain\nDetect 429/5xx in your LLM gateway and fail over seamlessly across providers or regions.\n\n\u2705 Fix 3: Semantic Cache for Public FAQs\nEmbed frequent non-personalized queries in Redis and serve verified answers in `< 30ms`.\n\n\u26a0\ufe0f The Catch:\nNever store personalized or auth-gated answers under global semantic cache keys \u2014 always partition keys by `(tenant_id, role)` or limit semantic caching strictly to public docs.\n\nSend this to a teammate still paying frontier rates for everything \u2014 and save for your system design build.\n\nDo you route across multiple model tiers in prod yet?\n\n#AIEngineering #SystemDesign #LLMOps #CostOptimization #Redis #BackendDeveloper #ProductionAI",
+      "media_status": "story_ready_audio_pending_tts_reset"
+    }
+  ]
+}

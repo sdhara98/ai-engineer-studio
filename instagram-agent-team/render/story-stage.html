@@ -179,8 +179,7 @@
       }
     };
 
-    window.renderStory = function(mode) {
-      const cfg = STORIES[mode] || STORIES.start_here;
+    window.renderCustomStory = function(cfg) {
       const pill = document.getElementById("pill");
       const head = document.getElementById("head");
       const sub = document.getElementById("sub");
@@ -203,8 +202,13 @@
             <div class="row-tag mono">${s}</div>
           </div>
         `).join("")
-      }</div>${cfg.footerHtml}`;
+      }</div>${cfg.footerHtml || ""}`;
       cta.textContent = cfg.cta;
+    };
+
+    window.renderStory = function(mode) {
+      const cfg = STORIES[mode] || STORIES.start_here;
+      window.renderCustomStory(cfg);
     };
 
     window.renderStory("ep02_504");

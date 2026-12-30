@@ -1,0 +1,477 @@
+{
+  "EP04": {
+    "subs": [
+      {
+        "start": 0.08,
+        "end": 1.182,
+        "text": "Vector search alone"
+      },
+      {
+        "start": 1.182,
+        "end": 1.894,
+        "text": "misses EXACT"
+      },
+      {
+        "start": 1.894,
+        "end": 2.607,
+        "text": "ERROR CODES."
+      },
+      {
+        "start": 2.767,
+        "end": 4.117,
+        "text": "Search SKU-904"
+      },
+      {
+        "start": 4.117,
+        "end": 5.778,
+        "text": "and vectors return"
+      },
+      {
+        "start": 5.778,
+        "end": 6.92,
+        "text": "FUZZY NOISE."
+      },
+      {
+        "start": 7.08,
+        "end": 8.194,
+        "text": "Fuse BM25 +"
+      },
+      {
+        "start": 8.194,
+        "end": 9.803,
+        "text": "pgvector using"
+      },
+      {
+        "start": 9.803,
+        "end": 11.165,
+        "text": "RRF SCORING."
+      },
+      {
+        "start": 11.325,
+        "end": 13.104,
+        "text": "Cross-encoder rerank"
+      },
+      {
+        "start": 13.104,
+        "end": 14.601,
+        "text": "lifts the exact doc"
+      },
+      {
+        "start": 14.601,
+        "end": 15.444,
+        "text": "TO RANK #1."
+      },
+      {
+        "start": 15.744,
+        "end": 16.706,
+        "text": "Watch out:"
+      },
+      {
+        "start": 16.706,
+        "end": 18.311,
+        "text": "Reranking 50 docs"
+      },
+      {
+        "start": 18.311,
+        "end": 19.594,
+        "text": "ADDS LATENCY."
+      },
+      {
+        "start": 19.754,
+        "end": 20.832,
+        "text": "Send to whoever"
+      },
+      {
+        "start": 20.832,
+        "end": 21.994,
+        "text": "still ships pure"
+      },
+      {
+        "start": 21.994,
+        "end": 23.072,
+        "text": "COSINE SEARCH."
+      }
+    ],
+    "scenes": {
+      "s0": {
+        "badge": "PROD MISS \u00b7 VECTOR-ONLY RAG",
+        "h1": "Vector search fails",
+        "h2": "on SKU-904.",
+        "col": "#FF4D6D",
+        "fn": "retriever.py",
+        "line1": "hits = pgvector.search('SKU-904 ERR-42')",
+        "line2": "top1 = hits[0]",
+        "line3": "\u2715 Exact SKU-904 recall: 0% match!",
+        "stamp": "MISSED ID"
+      },
+      "s1": {
+        "badge": "COSINE SIMILARITY TRAP",
+        "h1": "Dense vectors blur",
+        "h2": "exact tokens.",
+        "col": "#FF4D6D",
+        "fn": "dense_only.sql",
+        "line1": "- ORDER BY embedding <=> query_vec LIMIT 5",
+        "line2": "\u2715 Embeddings average meaning \u2014 drop symbols",
+        "chips": [
+          [
+            "FAIL #1",
+            "Drops SKU-904"
+          ],
+          [
+            "FAIL #2",
+            "Misses ERR-42"
+          ],
+          [
+            "FAIL #3",
+            "Top-1 wrong doc"
+          ]
+        ]
+      },
+      "s2": {
+        "badge": "HYBRID + RRF FUSION",
+        "h1": "Fuse BM25 +",
+        "h2": "pgvector first.",
+        "col": "#38CCFF",
+        "nodes": [
+          [
+            "BM25 Keyword",
+            "EXACT TOKENS"
+          ],
+          [
+            "RRF Fusion",
+            "MERGE LISTS"
+          ],
+          [
+            "SKU-904 Found",
+            "TOP CANDIDATES"
+          ]
+        ],
+        "blocked": "\u2713 EXACT ID + SEMANTIC COMBINED",
+        "fn": "hybrid_search.sql",
+        "bad": "- vector_only(query, k=5)",
+        "good": "+ rrf_merge(bm25(q,20), vector(q,20))"
+      },
+      "s3": {
+        "badge": "RERANK TO PRECISION",
+        "h1": "Cross-encoder lifts",
+        "h2": "exact doc #1.",
+        "col": "#14D994",
+        "top_tag": "STEP A // BM25 + DENSE GATE",
+        "top_title": "Candidate Recall -> 40 Mixed Chunks",
+        "top_sub": "Catches rare error IDs + synonyms together",
+        "top_val": "RECALLED",
+        "top_lbl": "HIGH RECALL",
+        "bot_tag": "STEP B // CROSS-ENCODER RERANK",
+        "bot_title": "Score Pairs -> Keep Top 5 Citations",
+        "bot_sub": "Deep token interaction per query-doc pair",
+        "v0": 48,
+        "v1": 94,
+        "fmt": "pct",
+        "bot_lbl": "TOP-3 RECALL"
+      },
+      "s4": {
+        "badge": "THE CATCH \u00b7 LATENCY BUDGET",
+        "h1": "Reranking 50 docs",
+        "h2": "spikes latency.",
+        "col": "#FFCC38",
+        "before_lbl": "BEFORE: K=50 RERANK",
+        "after_lbl": "AFTER: CAP K=20",
+        "before_lines": [
+          "pairs = 50 docs",
+          "cross_encoder(50)",
+          "p95 = 780ms",
+          "slow response..."
+        ],
+        "after_lines": [
+          "top_k = 20 pairs",
+          "rerank_top(5)",
+          "fast TTFT!"
+        ],
+        "metric_title": "RERANK P95 LATENCY",
+        "ms0": 780,
+        "ms1": 165,
+        "bad_lbl": "K=50 TOO SLOW \u2715",
+        "good_lbl": "CAP AT TOP-20 \u2713"
+      },
+      "s5": {
+        "badge": "PRODUCTION CHECKLIST",
+        "h1": "Send to whoever",
+        "h2": "uses cosine only.",
+        "col": "#38CCFF",
+        "fn": "rag_search.md",
+        "rows": [
+          "\u2713 01: BM25 exact keywords + pgvector",
+          "\u2713 02: Reciprocal Rank Fusion (RRF)",
+          "\u2713 03: Cross-encoder rerank (cap K=20)"
+        ]
+      }
+    },
+    "ranges": [
+      [
+        0.0,
+        2.695
+      ],
+      [
+        2.695,
+        7.008
+      ],
+      [
+        7.008,
+        11.253
+      ],
+      [
+        11.253,
+        15.609
+      ],
+      [
+        15.609,
+        19.682
+      ],
+      [
+        19.682,
+        23.5
+      ]
+    ],
+    "duration": 23.5,
+    "wav": "/Users/shashidhara/.gemini/antigravity/scratch/ai-engineer-studio/instagram-agent-team/render/gemini_audio_v3/ep04_master.wav",
+    "out": "/Users/shashidhara/.gemini/antigravity/scratch/ai-engineer-studio/instagram-agent-team/render/ep04-hybrid-search-rag.mp4"
+  },
+  "EP05": {
+    "subs": [
+      {
+        "start": 0.08,
+        "end": 1.676,
+        "text": "Stop splitting PDFs"
+      },
+      {
+        "start": 1.676,
+        "end": 2.521,
+        "text": "into blind"
+      },
+      {
+        "start": 2.521,
+        "end": 3.93,
+        "text": "500-CHAR CHUNKS."
+      },
+      {
+        "start": 4.09,
+        "end": 5.395,
+        "text": "Fixed slices cut"
+      },
+      {
+        "start": 5.395,
+        "end": 6.98,
+        "text": "sentences mid-fact"
+      },
+      {
+        "start": 6.98,
+        "end": 8.378,
+        "text": "AND HALLUCINATE."
+      },
+      {
+        "start": 8.538,
+        "end": 10.134,
+        "text": "Match child chunks,"
+      },
+      {
+        "start": 10.134,
+        "end": 11.073,
+        "text": "return FULL"
+      },
+      {
+        "start": 11.073,
+        "end": 12.388,
+        "text": "PARENT CONTEXT."
+      },
+      {
+        "start": 12.548,
+        "end": 13.647,
+        "text": "Add doc headers +"
+      },
+      {
+        "start": 13.647,
+        "end": 14.668,
+        "text": "enforce inline"
+      },
+      {
+        "start": 14.668,
+        "end": 16.003,
+        "text": "[PAGE N] CITATIONS."
+      },
+      {
+        "start": 16.303,
+        "end": 17.171,
+        "text": "Watch out:"
+      },
+      {
+        "start": 17.171,
+        "end": 18.906,
+        "text": "Contextual prefixes"
+      },
+      {
+        "start": 18.906,
+        "end": 20.159,
+        "text": "ADD WRITE COST."
+      },
+      {
+        "start": 20.319,
+        "end": 21.315,
+        "text": "Send to whoever"
+      },
+      {
+        "start": 21.315,
+        "end": 22.695,
+        "text": "still wonders why RAG"
+      },
+      {
+        "start": 22.695,
+        "end": 23.692,
+        "text": "HALLUCINATES."
+      }
+    ],
+    "scenes": {
+      "s0": {
+        "badge": "PROD BUG \u00b7 ORPHANED CHUNKS",
+        "h1": "Blind slicing triggers",
+        "h2": "hallucinations.",
+        "col": "#FF4D6D",
+        "fn": "chunker.py",
+        "line1": "chunks = split_text(pdf, size=500)  # blind!",
+        "line2": "cut = chunks[14]  # split",
+        "line3": "\u2715 Bot replies: 'Sure! Refunds allowed.'",
+        "stamp": "HALLUCINATED"
+      },
+      "s1": {
+        "badge": "CONTEXT SEVERANCE",
+        "h1": "Chunks lose who",
+        "h2": "and which table.",
+        "col": "#FF4D6D",
+        "fn": "broken_split.log",
+        "line1": "- chunk_14: '...only applies to Q3 legacy tier.'",
+        "line2": "\u2715 LLM guesses wrong product + page number",
+        "chips": [
+          [
+            "FAIL #1",
+            "Split mid-rule"
+          ],
+          [
+            "FAIL #2",
+            "No doc title"
+          ],
+          [
+            "FAIL #3",
+            "Zero proof tag"
+          ]
+        ]
+      },
+      "s2": {
+        "badge": "PARENT-CHILD RETRIEVAL",
+        "h1": "Search small, feed",
+        "h2": "full parent section.",
+        "col": "#38CCFF",
+        "nodes": [
+          [
+            "Child 256t",
+            "SHARP MATCH"
+          ],
+          [
+            "Parent Link",
+            "EXPAND SECTION"
+          ],
+          [
+            "Full Context",
+            "ZERO GUESS"
+          ]
+        ],
+        "blocked": "\u2713 SURROUNDING TABLE + HEADER PRESERVED",
+        "fn": "parent_rag.py",
+        "bad": "- context = retrieved_500_char_slice",
+        "good": "+ context = db.get_parent(child.parent_id)"
+      },
+      "s3": {
+        "badge": "CONTEXT + [PAGE N] PROOF",
+        "h1": "Add headers &",
+        "h2": "cite every page.",
+        "col": "#14D994",
+        "top_tag": "STEP A // CONTEXTUAL PREFIX",
+        "top_title": "[Policy v4 \u00b7 Auth Section] + chunk",
+        "top_sub": "Prepend doc/heading summary at ingest",
+        "top_val": "ANCHORED",
+        "top_lbl": "CLEAR SCOPE",
+        "bot_tag": "STEP B // MANDATORY CITATIONS",
+        "bot_title": "Inline [source_id, page] Verification",
+        "bot_sub": "Drops ungrounded claims automatically",
+        "v0": 34,
+        "v1": 8,
+        "fmt": "pct_down",
+        "bot_lbl": "ERROR RATE"
+      },
+      "s4": {
+        "badge": "THE CATCH \u00b7 INGEST BUDGET",
+        "h1": "Contextual prefixes",
+        "h2": "add write tokens.",
+        "col": "#FFCC38",
+        "before_lbl": "NAIVE RE-INGEST",
+        "after_lbl": "CACHED INGEST",
+        "before_lines": [
+          "each chunk =",
+          "send full PDF",
+          "no prefix cache",
+          "$$$ ingest bill"
+        ],
+        "after_lines": [
+          "cache full PDF",
+          "batch 1x ingest",
+          "store metadata"
+        ],
+        "metric_title": "INGEST WRITE COST",
+        "ms0": 100,
+        "ms1": 15,
+        "fmt": "dollar",
+        "bad_lbl": "UNCACHED INGEST \u2715",
+        "good_lbl": "PREFIX CACHE WRITE \u2713"
+      },
+      "s5": {
+        "badge": "PRODUCTION CHECKLIST",
+        "h1": "Send to whoever",
+        "h2": "slices 500 chars.",
+        "col": "#38CCFF",
+        "fn": "rag_ingest.md",
+        "rows": [
+          "\u2713 01: Small child search -> full parent return",
+          "\u2713 02: Prepend [Doc + Section] header cleanly",
+          "\u2713 03: Enforce strict inline [page] citations"
+        ]
+      }
+    },
+    "ranges": [
+      [
+        0.0,
+        4.018
+      ],
+      [
+        4.018,
+        8.466
+      ],
+      [
+        8.466,
+        12.476
+      ],
+      [
+        12.476,
+        16.168
+      ],
+      [
+        16.168,
+        20.247
+      ],
+      [
+        20.247,
+        24.1
+      ]
+    ],
+    "duration": 24.1,
+    "wav": "/Users/shashidhara/.gemini/antigravity/scratch/ai-engineer-studio/instagram-agent-team/render/gemini_audio_v3/ep05_master.wav",
+    "out": "/Users/shashidhara/.gemini/antigravity/scratch/ai-engineer-studio/instagram-agent-team/render/ep05-rag-chunking-citations.mp4"
+  }
+}

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>LearnAI4All — V3 Parameterized Multi-Scene Reel Engine (23.5s)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px; height: 1920px; overflow: hidden;
+      background: #060911; color: #F8FAFC;
+      font-family: 'SF Pro Display', 'Inter', -apple-system, sans-serif;
+    }
+    .mono { font-family: 'SF Mono', 'Menlo', ui-monospace, monospace; }
+    .serif { font-family: 'Georgia', serif; font-style: italic; }
+
+    #stage {
+      position: relative; width: 1080px; height: 1920px; overflow: hidden;
+      background: radial-gradient(circle at 50% 34%, #111B2E 0%, #060911 72%);
+    }
+    .grid-bg {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+    .ambient-glow { position: absolute; inset: 0; pointer-events: none; }
+
+    /* 3:4 Center-Safe Top Zone (y >= 248px) */
+    .seg-bars {
+      position: absolute; top: 248px; left: 84px; right: 84px;
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+    }
+    .seg { height: 6px; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; }
+    .seg-fill { height: 100%; width: 0%; background: #FF4D6D; }
+
+    .header { position: absolute; top: 278px; left: 76px; right: 76px; text-align: center; }
+    .badge {
+      display: inline-block; padding: 9px 24px; border-radius: 999px;
+      font-size: 23px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+      margin-bottom: 16px; border: 2px solid #FF4D6D; color: #FF4D6D; background: rgba(255,77,109,0.14);
+    }
+    .h-main { font-size: 68px; font-weight: 900; line-height: 1.05; letter-spacing: -0.03em; color: #FFFFFF; }
+    .h-sub { position: relative; display: inline-block; font-size: 60px; line-height: 1.08; margin-top: 4px; padding: 2px 16px; }
+    .figma-box { border: 3px solid #38CCFF; }
+    .handle { position: absolute; width: 13px; height: 13px; background: #FFFFFF; border: 2px solid #38CCFF; }
+    .h-tl { top: -7px; left: -7px; } .h-tr { top: -7px; right: -7px; }
+    .h-bl { bottom: -7px; left: -7px; } .h-br { bottom: -7px; right: -7px; }
+
+    .main-stage {
+      position: absolute; top: 506px; left: 76px; width: 928px; height: 748px;
+      display: flex; flex-direction: column; justify-content: center; gap: 24px;
+    }
+
+    .card {
+      position: relative; width: 100%; background: #0C1220;
+      border: 2px solid rgba(255,255,255,0.14); border-radius: 26px;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.68); overflow: hidden;
+    }
+    .win-bar {
+      height: 58px; padding: 0 26px; display: flex; align-items: center; justify-content: space-between;
+      background: rgba(255,255,255,0.045); border-bottom: 1.5px solid rgba(255,255,255,0.08);
+    }
+    .dots { display: flex; gap: 10px; }
+    .dot { width: 16px; height: 16px; border-radius: 50%; }
+    .fn { font-size: 24px; font-weight: 700; color: rgba(226,232,240,0.82); }
+
+    .stamp {
+      position: absolute; top: 184px; right: 28px; padding: 10px 24px;
+      border: 5px solid #FF4D6D; border-radius: 14px; color: #FF4D6D;
+      font-size: 34px; font-weight: 900; letter-spacing: 0.08em;
+      transform: rotate(-8deg); background: #26101D;
+      box-shadow: 0 0 36px rgba(255,77,109,0.45);
+    }
+
+    .term-body { padding: 34px 32px; display: flex; flex-direction: column; gap: 18px; font-size: 30px; line-height: 1.38; }
+    .cline { padding: 16px 22px; border-radius: 14px; white-space: pre-wrap; border-left: 6px solid transparent; }
+    .c-dim { color: rgba(148,163,184,0.70); background: rgba(255,255,255,0.02); }
+    .c-bad { background: rgba(255,77,109,0.16); border-left-color: #FF4D6D; color: #FFE4E6; font-weight: 700; }
+    .c-good { background: rgba(20,217,148,0.16); border-left-color: #14D994; color: #D1FAE5; font-weight: 700; }
+    .c-gold { background: rgba(255,204,56,0.16); border-left-color: #FFCC38; color: #FEF3C7; font-weight: 700; }
+    .c-cyan { background: rgba(56,204,255,0.15); border-left-color: #38CCFF; color: #E0F2FE; font-weight: 700; }
+
+    .chips-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; width: 100%; }
+    .fail-chip { padding: 24px 18px; border-radius: 20px; text-align: center; background: #1B0F1A; border: 2px solid #FF4D6D; }
+    .fail-chip-title { font-size: 28px; font-weight: 800; color: #FF758F; margin-bottom: 8px; }
+    .fail-chip-sub { font-size: 24px; font-weight: 600; color: #FFE4E6; }
+
+    .split-cards { display: flex; flex-direction: column; gap: 24px; width: 100%; }
+    .power-card {
+      padding: 30px 32px; border-radius: 24px; background: #0C1220;
+      display: flex; align-items: center; justify-content: space-between; gap: 22px;
+      box-shadow: 0 22px 50px rgba(0,0,0,0.6);
+    }
+    .pw-tag { font-size: 23px; font-weight: 800; letter-spacing: 0.12em; margin-bottom: 10px; }
+    .pw-title { font-size: 35px; font-weight: 900; color: #FFFFFF; line-height: 1.15; }
+    .pw-sub { font-size: 25px; color: #CBD5E1; margin-top: 8px; }
+    .metric-box { min-width: 240px; padding: 20px 22px; border-radius: 20px; text-align: center; }
+    .metric-val { font-size: 48px; font-weight: 900; line-height: 1.05; }
+    .metric-lbl { font-size: 21px; font-weight: 800; margin-top: 6px; letter-spacing: 0.08em; }
+
+    .sub-wrap {
+      position: absolute; top: 1300px; left: 72px; right: 72px; height: 112px;
+      display: flex; justify-content: center; align-items: center;
+    }
+    .sub-text {
+      text-align: center; font-size: 54px; font-weight: 900; line-height: 1.12;
+      color: #FFFFFF; letter-spacing: -0.02em;
+      text-shadow: 0 6px 26px rgba(0,0,0,0.98), 0 2px 6px rgba(0,0,0,0.95);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="grid-bg"></div>
+    <div id="ambGlow" class="ambient-glow"></div>
+
+    <div class="seg-bars">
+      <div class="seg"><div id="s0" class="seg-fill"></div></div>
+      <div class="seg"><div id="s1" class="seg-fill"></div></div>
+      <div class="seg"><div id="s2" class="seg-fill"></div></div>
+      <div class="seg"><div id="s3" class="seg-fill"></div></div>
+      <div class="seg"><div id="s4" class="seg-fill"></div></div>
+      <div class="seg"><div id="s5" class="seg-fill"></div></div>
+    </div>
+
+    <div class="header">
+      <div id="badge" class="badge mono"></div>
+      <div id="hMain" class="h-main"></div>
+      <div id="hSub" class="h-sub serif">
+        <span class="sub-word"></span>
+        <span class="handle h-tl"></span><span class="handle h-tr"></span>
+        <span class="handle h-bl"></span><span class="handle h-br"></span>
+      </div>
+    </div>
+
+    <div id="mainStage" class="main-stage"></div>
+
+    <div class="sub-wrap">
+      <div id="subText" class="sub-text"></div>
+    </div>
+  </div>
+
+  <script>
+    let EP = null;
+    let activeSceneIdx = -1;
+
+    window.setEpisodeData = function(payload) {
+      EP = payload;
+      activeSceneIdx = -1;
+    };
+
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
+    function drawDot(ctx, x, y, r, col) {
+      ctx.save();
+      ctx.shadowColor = col; ctx.shadowBlur = 16; ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawNode(ctx, x, y, w, h, title, sub, col, fill) {
+      ctx.save();
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, 22); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "900 32px 'SF Pro Display', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(title, x + w / 2, y + h / 2 - 8);
+      ctx.fillStyle = col;
+      ctx.font = "800 22px 'SF Mono', monospace";
+      ctx.fillText(sub, x + w / 2, y + h / 2 + 34);
+      ctx.restore();
+    }
+
+    function drawPipelineCanvas(canvas, cfg, t) {
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, 928, 320);
+
+      ctx.strokeStyle = "rgba(56,204,255,0.22)";
+      ctx.lineWidth = 4;
+      ctx.setLineDash([10, 10]);
+      ctx.beginPath(); ctx.moveTo(180, 145); ctx.lineTo(748, 145); ctx.stroke();
+      ctx.setLineDash([]);
+
+      for (let i = 0; i < 5; i++) {
+        const p = ((t * 1.65 + i * 0.20) % 1.0);
+        drawDot(ctx, 210 + p * 510, 126, 10, "#14D994");
+        drawDot(ctx, 210 + p * 180, 178 + p * 110, 9, "#FF4D6D");
+      }
+
+      const [n0, n1, n2] = cfg.nodes;
+      drawNode(ctx, 18, 58, 256, 174, n0[0], n0[1], "#38CCFF", "#0E1C2E");
+      drawNode(ctx, 326, 46, 276, 198, n1[0], n1[1], cfg.col, "#10273B");
+      drawNode(ctx, 654, 58, 256, 174, n2[0], n2[1], "#14D994", "#0D2722");
+
+      ctx.fillStyle = "#A7F3D0";
+      ctx.font = "800 25px 'SF Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(cfg.blocked, 464, 302);
+    }
+
+    function drawCatchCanvas(canvas, cfg, dt) {
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, 928, 540);
+      const ease = clamp01((dt - 0.25) / 1.45);
+      const smooth = ease * ease * (3 - 2 * ease);
+
+      ctx.fillStyle = "#0C1220";
+      ctx.strokeStyle = smooth > 0.72 ? "#14D994" : "#FFCC38";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(0, 0, 444, 520, 24); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = smooth > 0.72 ? "#14D994" : "#FF758F";
+      ctx.font = "800 26px 'SF Mono', monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(smooth < 0.68 ? cfg.before_lbl : cfg.after_lbl, 30, 54);
+
+      if (smooth < 0.68) {
+        ctx.font = "700 28px 'SF Mono', monospace";
+        cfg.before_lines.forEach((ln, idx) => {
+          ctx.globalAlpha = idx >= 2 ? Math.max(0.18, 1.0 - smooth * 1.2) : 1.0;
+          ctx.fillStyle = idx >= 2 ? "#FF758F" : "#F8FAFC";
+          ctx.fillText(ln, 30, 145 + idx * 78);
+        });
+        ctx.globalAlpha = 1.0;
+      } else {
+        ctx.globalAlpha = clamp01((smooth - 0.68) / 0.32);
+        ctx.font = "700 29px 'SF Mono', monospace";
+        cfg.after_lines.forEach((ln, idx) => {
+          ctx.fillStyle = idx === 0 ? "#FFCC38" : "#D1FAE5";
+          ctx.fillText(ln, 30, 155 + idx * 82);
+        });
+        ctx.globalAlpha = 1.0;
+      }
+
+      ctx.fillStyle = "#0C1220";
+      ctx.strokeStyle = smooth > 0.7 ? "#14D994" : "#FF4D6D";
+      ctx.beginPath(); ctx.roundRect(472, 0, 456, 520, 24); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = "#CBD5E1";
+      ctx.font = "800 25px 'SF Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(cfg.metric_title, 700, 62);
+
+      const cur = Math.round(cfg.ms0 + (cfg.ms1 - cfg.ms0) * smooth);
+      let txt = `${cur}ms`;
+      if (cfg.fmt === "dollar") txt = `$${(cur / 100).toFixed(2)}`;
+      else if (cfg.fmt === "pct_direct") txt = `${cur}%`;
+      else if (cfg.fmt === "leak_zero") txt = cur > 10 ? `${cur}% RISK` : "0% LEAK";
+      else if (cfg.fmt === "pct_bar_label") txt = cur > 350 ? `${Math.round(cur / 300)} STEPS` : "1 DIFF";
+
+      ctx.fillStyle = smooth > 0.7 ? "#14D994" : "#FF4D6D";
+      ctx.font = "900 76px 'SF Pro Display', sans-serif";
+      ctx.fillText(txt, 700, 230);
+
+      ctx.fillStyle = "rgba(255,255,255,0.1)";
+      ctx.beginPath(); ctx.roundRect(520, 290, 360, 40, 20); ctx.fill();
+      const fillFrac = cfg.fmt === "pct_direct" ? clamp01(cur / 100) : Math.max(0.14, 1.0 - smooth * 0.84);
+      ctx.fillStyle = smooth > 0.7 ? "#14D994" : "#FF4D6D";
+      ctx.beginPath(); ctx.roundRect(520, 290, 360 * fillFrac, 40, 20); ctx.fill();
+
+      ctx.fillStyle = smooth > 0.7 ? "#A7F3D0" : "#FDA4AF";
+      ctx.font = "800 28px 'SF Pro Display', sans-serif";
+      ctx.fillText(smooth > 0.7 ? cfg.good_lbl : cfg.bad_lbl, 700, 420);
+    }
+
+    const hMain = document.getElementById("hMain"), hSub = document.getElementById("hSub");
+    const subWord = hSub.querySelector(".sub-word");
+    const badge = document.getElementById("badge"), mainStage = document.getElementById("mainStage");
+    const subText = document.getElementById("subText"), ambGlow = document.getElementById("ambGlow");
+
+    window.renderAt = function(t) {
+      if (!EP) return;
+      const RANGES = EP.ranges;
+      const idx = RANGES.findIndex(([a, b]) => t >= a && t < b);
+      const sIdx = idx >= 0 ? idx : 5;
+      const [sStart] = RANGES[sIdx];
+      const dt = t - sStart;
+      const cfg = EP.scenes["s" + sIdx];
+
+      RANGES.forEach(([a, b], i) => {
+        const el = document.getElementById("s" + i);
+        const pct = t >= b ? 100 : (t <= a ? 0 : ((t - a) / (b - a)) * 100);
+        el.style.width = pct + "%";
+        el.style.background = cfg.col;
+      });
+
+      badge.textContent = cfg.badge;
+      badge.style.color = cfg.col;
+      badge.style.borderColor = cfg.col + "99";
+      badge.style.background = cfg.col + "1F";
+
+      hMain.textContent = cfg.h1;
+      subWord.textContent = cfg.h2;
+      hSub.style.color = cfg.col;
+      const showFigma = (sIdx === 0 || sIdx === 5);
+      hSub.className = "h-sub serif" + (showFigma ? " figma-box" : "");
+      Array.from(hSub.querySelectorAll(".handle")).forEach(el => el.style.display = showFigma ? "block" : "none");
+
+      ambGlow.style.background = `radial-gradient(circle at 50% 42%, ${cfg.col}22 0%, transparent 62%)`;
+
+      if (sIdx === 0) {
+        const punch = dt >= 0.06 ? (1.0 + 0.18 * Math.exp(-(dt - 0.06) * 14)) : 1.0;
+        const shakeX = (dt >= 0.06 && dt < 0.36) ? Math.sin(dt * 95) * 7 : 0;
+        mainStage.innerHTML = `
+          <div class="card" style="border-color:#FF4D6Daa; transform:translateX(${shakeX}px)">
+            <div class="win-bar">
+              <div class="dots"><div class="dot" style="background:#FF5F56"></div><div class="dot" style="background:#FFBD2E"></div><div class="dot" style="background:#27C93F"></div></div>
+              <div class="fn mono">${cfg.fn}</div>
+            </div>
+            <div class="term-body mono">
+              <div class="cline c-gold">${cfg.line1}</div>
+              <div class="cline c-dim">${cfg.line2}</div>
+              <div class="cline c-bad">${cfg.line3}</div>
+            </div>
+            <div class="stamp mono" style="opacity:1; transform:rotate(-8deg) scale(${punch.toFixed(4)})">${cfg.stamp}</div>
+          </div>`;
+      } else if (sIdx === 1) {
+        const c1 = dt >= 0.85, c2 = dt >= 1.55, c3 = dt >= 2.25;
+        mainStage.innerHTML = `
+          <div class="card" style="border-color:#FF4D6D66">
+            <div class="win-bar">
+              <div class="dots"><div class="dot" style="background:#FF5F56"></div><div class="dot" style="background:#FFBD2E"></div><div class="dot" style="background:#27C93F"></div></div>
+              <div class="fn mono">${cfg.fn}</div>
+            </div>
+            <div class="term-body mono">
+              <div class="cline c-bad">${cfg.line1}</div>
+              <div class="cline c-bad" style="opacity:${dt >= 1.1 ? 1 : 0.35}">${cfg.line2}</div>
+            </div>
+          </div>
+          <div class="chips-row mono">
+            ${cfg.chips.map(([ct, cs], k) => {
+              const on = k === 0 ? c1 : (k === 1 ? c2 : c3);
+              return `<div class="fail-chip" style="opacity:${on ? 1 : 0.15}; transform:scale(${on ? 1 : 0.92})"><div class="fail-chip-title">${ct}</div><div class="fail-chip-sub">${cs}</div></div>`;
+            }).join("")}
+          </div>`;
+      } else if (sIdx === 2) {
+        if (activeSceneIdx !== 2) {
+          mainStage.innerHTML = `
+            <canvas id="pipeCanvas" width="928" height="320" style="width:928px;height:320px"></canvas>
+            <div class="card" style="border-color:${cfg.col}66">
+              <div class="win-bar">
+                <div class="dots"><div class="dot" style="background:#FF5F56"></div><div class="dot" style="background:#FFBD2E"></div><div class="dot" style="background:#27C93F"></div></div>
+                <div class="fn mono">${cfg.fn}</div>
+              </div>
+              <div class="term-body mono" style="padding:26px 32px; gap:14px">
+                <div class="cline c-dim" style="text-decoration:line-through">${cfg.bad}</div>
+                <div id="goodLine" class="cline c-good">${cfg.good}</div>
+              </div>
+            </div>`;
+        }
+        drawPipelineCanvas(document.getElementById("pipeCanvas"), cfg, t);
+        const ln = document.getElementById("goodLine");
+        const on = dt >= 1.25;
+        ln.style.opacity = on ? "1" : "0.18";
+        ln.style.transform = `translateY(${on ? 0 : 12}px)`;
+      } else if (sIdx === 3) {
+        const showBot = dt >= 2.05;
+        const pDrop = clamp01((dt - 2.35) / 1.35);
+        const curV = cfg.v0 + (cfg.v1 - cfg.v0) * pDrop;
+        let metricStr = `${Math.round(curV)}%`;
+        if (cfg.fmt === "dollar") metricStr = `$${(curV / 100).toFixed(2)}`;
+        else if (cfg.fmt === "writes") metricStr = curV > 1.5 ? `${Math.round(curV)}x RISK` : "1 SAFE";
+        const topReady = dt >= 1.05;
+        mainStage.innerHTML = `
+          <div class="split-cards">
+            <div class="power-card" style="border:2.5px solid #14D994">
+              <div>
+                <div class="pw-tag mono" style="color:#14D994">${cfg.top_tag}</div>
+                <div class="pw-title">${cfg.top_title}</div>
+                <div class="pw-sub mono">${cfg.top_sub}</div>
+              </div>
+              <div class="metric-box mono" style="background:rgba(20,217,148,0.16);border:2px solid #14D994">
+                <div class="metric-val" style="color:#14D994;font-size:38px">${topReady ? cfg.top_val : "RUNNING"}</div>
+                <div class="metric-lbl" style="color:#D1FAE5">${cfg.top_lbl}</div>
+              </div>
+            </div>
+            <div class="power-card" style="border:2.5px solid #FFCC38; opacity:${showBot ? 1 : 0.12}; transform:translateY(${showBot ? 0 : 18}px)">
+              <div>
+                <div class="pw-tag mono" style="color:#FFCC38">${cfg.bot_tag}</div>
+                <div class="pw-title">${cfg.bot_title}</div>
+                <div class="pw-sub mono">${cfg.bot_sub}</div>
+              </div>
+              <div class="metric-box mono" style="background:rgba(255,204,56,0.16);border:2px solid #FFCC38">
+                <div class="metric-val" style="color:#FFCC38">${metricStr}</div>
+                <div class="metric-lbl" style="color:#FEF3C7">${cfg.bot_lbl}</div>
+              </div>
+            </div>
+          </div>`;
+      } else if (sIdx === 4) {
+        if (activeSceneIdx !== 4) {
+          mainStage.innerHTML = `<canvas id="colCanvas" width="928" height="540" style="width:928px;height:540px"></canvas>`;
+        }
+        drawCatchCanvas(document.getElementById("colCanvas"), cfg, dt);
+      } else {
+        mainStage.innerHTML = `
+          <div class="card" style="border-color:${cfg.col}88">
+            <div class="win-bar">
+              <div class="dots"><div class="dot" style="background:#FF5F56"></div><div class="dot" style="background:#FFBD2E"></div><div class="dot" style="background:#27C93F"></div></div>
+              <div class="fn mono">${cfg.fn}</div>
+            </div>
+            <div class="term-body mono" style="gap:18px">
+              <div class="cline c-cyan">${cfg.rows[0]}</div>
+              <div class="cline c-good">${cfg.rows[1]}</div>
+              <div class="cline c-gold">${cfg.rows[2]}</div>
+            </div>
+          </div>`;
+      }
+      activeSceneIdx = sIdx;
+
+      const sub = EP.subs.find(x => t >= x.start && t <= x.end + 0.08) || null;
+      if (!sub) {
+        subText.innerHTML = "";
+      } else {
+        const words = sub.text.split(" ");
+        const last = words.pop();
+        const dtSub = Math.max(0, t - sub.start);
+        const pop = 1.0 + 0.065 * Math.exp(-dtSub * 18.0);
+        subText.style.transform = `scale(${pop.toFixed(4)})`;
+        const hiCol = cfg.col === "#FF4D6D" ? "#FF6B8B" : "#FFCC38";
+        subText.innerHTML = `${words.join(" ")} <span style="color:${hiCol}">${last}</span>`;
+      }
+    };
+  </script>
+</body>
+</html>
