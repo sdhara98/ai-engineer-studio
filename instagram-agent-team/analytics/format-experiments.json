@@ -17,14 +17,14 @@
     },
     {
       "id": "B",
-      "name": "Live Terminal & Code Diff",
+      "name": "Live Terminal & Code Diff (Note: Uploaded Slot Actually Ran 32s Stack Video)",
       "file": "instagram-agent-team/render/ep01-formatB-terminal.mp4",
       "voice": "gemini-3.8-flash-tts / lite (alnilam)",
-      "duration_sec": 24,
-      "hook_type": "Prod Incident / Real Code",
+      "duration_sec": 32,
+      "hook_type": "Architectural Dependency (Duplicate Video / First Post Boost)",
       "instagram_media_id": "18171878422493208",
       "instagram_url": "https://www.instagram.com/reel/DhiZ8G7Beke/",
-      "stats": { "views": 33, "reach": 24, "non_follower_pct": 90.9, "likes": 2, "comments": 0, "saves": 0, "shares": 0, "captured_at": "2026-12-30T23:21:00+05:30" }
+      "stats": { "views": 33, "reach": 24, "non_follower_pct": 90.9, "likes": 2, "comments": 0, "saves": 0, "shares": 0, "follows": 0, "captured_at": "2026-12-31T00:14:00+05:30" }
     },
     {
       "id": "C",
@@ -49,6 +49,6 @@
       "stats": { "views": 10, "reach": 4, "non_follower_pct": 62.5, "likes": 2, "comments": 0, "saves": 0, "shares": 0, "captured_at": "2026-12-30T23:21:00+05:30" }
     }
   ],
-  "winner_format_id": "B+C_hybrid",
-  "analysis_notes": "Formats B (33 views, 90.9% non-follower reach) and C (31 views, 90.3% non-follower reach) beat Bento Grid D (10 views) by 3x on non-follower reach. For EP02+, fuse Format B real prod bug/code + Format C kinetic pacing + animated packet diagrams + word-synced captions targeting concrete SDE bugs to unlock Saves and DM Shares."
+  "winner_format_id": "V3_multi_scene_story_diff",
+  "analysis_notes": "Deep audit of EP01 + EP02 live Instagram grid/insights revealed: (1) DhiZ8G7Beke (33 views, first posted @15:34Z) uploaded the 32s 3D stack video identically to Format A (DhibR_7Bs20, 26 views @15:46Z), and posting 4 identical-topic Reels within 12 minutes diluted distribution down to 10 views on D with 0 organic likes/saves/shares/follows; (2) static slide holds (B/C/D), small 17px mobile diagram labels, rigid same-box templates across scenes, weak SFX, and a Frame-0/silence-gap SUBS[last] subtitle leak caused mid-Reel viewer drop-off. EP03+ mandates multi-layout scene choreography, >=28px mobile node typography, max 2 focus zones per frame, conversational causal VO, tactile SFX impacts, progressive code reveals, and 3:4 center-safe cover framing."
 }

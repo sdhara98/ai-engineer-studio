@@ -90,66 +90,80 @@ REELS = {
         ],
     },
     "EP03": {
-        "duration": 23.0,
+        "duration": 23.5,
         "voice": "alnilam",
-        "pulse_hz": 2.0,
-        "twist_at": 15.0,
+        "pulse_hz": 2.2,
+        "twist_at": 15.55,
+        "dip_windows": [(15.40, 15.62)],
         "cues_json": os.path.join(ROOT, "ep03_cues.json"),
         "master_wav": os.path.join(AUDIO_DIR, "ep03_master.wav"),
         "music_cues": [
-            (0.0, 2.4, "Dm9"),
-            (2.4, 3.6, "Bbmaj7"),
+            (0.0, 2.45, "Dm9"),
+            (2.45, 3.55, "Bbmaj7"),
             (6.0, 4.6, "Fmaj7"),
-            (10.6, 4.4, "C9sus"),
-            (15.0, 3.8, "Gm9"),
-            (18.8, 4.2, "Dm9"),
+            (10.6, 4.8, "C9sus"),
+            (15.6, 4.35, "Gm9"),
+            (19.95, 3.55, "Dm9"),
+        ],
+        "sfx_cues": [
+            ("impact", 0.08),
+            ("whoosh", 2.40),
+            ("click", 3.65),
+            ("whoosh", 5.90),
+            ("click", 7.35),
+            ("click", 9.00),
+            ("whoosh", 10.52),
+            ("click", 11.65),
+            ("shimmer", 13.70),
+            ("impact", 15.65),
+            ("whoosh", 19.90),
         ],
         "acts": [
             {
-                "id": "ep03_01_hook",
-                "style": "firm, direct senior developer warning",
-                "text": "Stop parsing JSON from raw LLM text.",
-                "slots": [(0.06, 2.75)],
-                "chunks": ["Stop parsing", "JSON from", "RAW LLM TEXT."],
+                "id": "ep03_v3_01_hook",
+                "style": "urgent, direct senior engineer warning",
+                "text": "Stop parsing JSON from raw AI text.",
+                "slots": [(0.06, 2.34)],
+                "chunks": ["Stop parsing", "JSON from", "RAW AI TEXT."],
             },
             {
-                "id": "ep03_02_fail",
-                "style": "crisp diagnostic cadence",
-                "text": "Polite prompts still leak markdown backticks and crash prod parsers.",
-                "slots": [(2.82, 6.12)],
-                "chunks": ["Polite prompts leak", "markdown backticks", "and CRASH parsers."],
+                "id": "ep03_v3_02_fail",
+                "style": "crisp conversational breakdown",
+                "text": "Even polite prompts leak backticks and crash production.",
+                "slots": [(2.48, 5.88)],
+                "chunks": ["Even polite prompts", "leak backticks and", "CRASH PROD."],
             },
             {
-                "id": "ep03_03_schema",
-                "style": "confident, clear technical solution",
-                "text": "Fix one: pass a strict schema in response format to guarantee JSON.",
-                "slots": [(6.18, 10.52)],
-                "chunks": ["Fix 1:", "Enforce response_format", "strict schema."],
+                "id": "ep03_v3_03_schema",
+                "style": "confident, energetic engineering reveal",
+                "text": "Pass a strict schema in response format so bad tokens can't compile.",
+                "slots": [(6.00, 10.50)],
+                "chunks": ["Strict response_format", "blocks prose tokens", "AT DECODING."],
             },
             {
-                "id": "ep03_04_fixes23",
-                "style": "brisk, punchy engineering steps",
-                "text": "Fix two: enforce strict tool schemas. <long pause> Fix three: freeze prefixes for prompt caching.",
-                "slots": [(10.65, 12.75), (12.88, 14.95)],
-                "split_pick": "longest",
+                "id": "ep03_v3_04_tools_cache",
+                "style": "fast, authoritative workflow flow",
+                "text": "Validate tool arguments first, <short pause> then freeze static prefixes to cut cached token cost ninety percent.",
+                "slots": [(10.65, 12.30), (12.42, 15.36)],
+                "split_pick": "first",
                 "chunks_per_slot": [
-                    ["Fix 2:", "Strict tool", "schema validation."],
-                    ["Fix 3:", "Freeze prefix for", "prompt caching."],
+                    ["Validate tool args", "with strict=True"],
+                    ["Freeze prefix to cut", "cached cost 90%."],
                 ],
             },
             {
-                "id": "ep03_05_catch",
-                "style": "emphatic trade-off insight",
-                "text": "The catch: giant nested schemas spike latency — keep objects flat.",
-                "slots": [(15.05, 18.88)],
-                "chunks": ["THE CATCH:", "Nested schemas", "spike latency — stay flat."],
+                "id": "ep03_v3_05_catch",
+                "style": "emphatic, knowing senior engineer warning",
+                "text": "Watch out though: giant nested schemas spike latency — keep objects flat.",
+                "slots": [(15.65, 19.86)],
+                "chunks": ["Watch out:", "Deep nesting spikes", "TTFT LATENCY."],
             },
             {
-                "id": "ep03_06_cta",
-                "style": "sharp, relatable closing line",
-                "text": "Send this to the teammate still writing JSON regex.",
-                "slots": [(18.88, 22.75)],
-                "chunks": ["Send to whoever", "still writes", "JSON REGEX."],
+                "id": "ep03_v3_06_cta",
+                "style": "warm, punchy closer leading right back into frame zero",
+                "text": "Send this to whoever still cleans JSON with regex.",
+                "slots": [(20.02, 23.20)],
+                "chunks": ["Send to whoever", "still cleans JSON", "WITH REGEX."],
             },
         ],
     },
@@ -360,6 +374,24 @@ def render_music_bed(out_wav, spec):
         left[n_samples - fade_out + k] *= w
         right[n_samples - fade_out + k] *= w
 
+    # Dramatic pre-twist silence dips (zero click 6ms ramp)
+    for d0, d1 in spec.get("dip_windows", []):
+        s0, s1 = max(0, int(d0 * SR_OUT)), min(n_samples, int(d1 * SR_OUT))
+        ramp = int(0.006 * SR_OUT)
+        for idx in range(s0, s1):
+            gain = 0.0
+            if idx - s0 < ramp:
+                gain = 1.0 - ((idx - s0) / max(1, ramp))
+            elif s1 - idx < ramp:
+                gain = 1.0 - ((s1 - idx) / max(1, ramp))
+            left[idx] *= gain
+            right[idx] *= gain
+
+    write_stereo_wav(out_wav, left, right)
+
+
+def write_stereo_wav(out_wav, left, right):
+    n_samples = len(left)
     with wave.open(out_wav, "wb") as wf:
         wf.setnchannels(2)
         wf.setsampwidth(2)
@@ -368,6 +400,70 @@ def render_music_bed(out_wav, spec):
         for i in range(n_samples):
             buf.extend(struct.pack("<hh", int(max(-1.0, min(1.0, math.tanh(left[i]))) * 32767), int(max(-1.0, min(1.0, math.tanh(right[i]))) * 32767)))
         wf.writeframes(buf)
+
+
+def render_sfx_track(out_wav, spec):
+    """Synthesize clean non-sidechained tactile impact, whoosh, click, and shimmer SFX."""
+    dur = spec["duration"]
+    n_samples = int(SR_OUT * dur)
+    left = [0.0] * n_samples
+    right = [0.0] * n_samples
+    import random
+    rng = random.Random(42)
+    for kind, ts in spec.get("sfx_cues", []):
+        i0 = int(ts * SR_OUT)
+        if kind == "impact":
+            cnt = int(0.28 * SR_OUT)
+            phase = 0.0
+            for k in range(cnt):
+                idx = i0 + k
+                if idx >= n_samples:
+                    break
+                pt = k / SR_OUT
+                freq = 78.0 * math.exp(-pt * 9.0) + 28.0
+                phase += 2.0 * math.pi * freq / SR_OUT
+                sub = math.sin(phase) * math.exp(-pt * 10.5) * 0.44
+                crack = (rng.uniform(-1.0, 1.0) * math.exp(-pt * 95.0)) * 0.24
+                left[idx] += sub + crack
+                right[idx] += sub - crack * 0.6
+        elif kind == "whoosh":
+            cnt = int(0.18 * SR_OUT)
+            prev = 0.0
+            for k in range(cnt):
+                idx = i0 + k
+                if idx >= n_samples:
+                    break
+                u = k / cnt
+                env = math.sin(math.pi * u) ** 1.4
+                lp = 0.12 + 0.55 * math.sin(math.pi * u)
+                prev = prev + lp * (rng.uniform(-1.0, 1.0) - prev)
+                sig = prev * env * 0.18
+                left[idx] += sig * (1.0 - 0.3 * u)
+                right[idx] += sig * (0.7 + 0.3 * u)
+        elif kind == "click":
+            cnt = int(0.032 * SR_OUT)
+            for k in range(cnt):
+                idx = i0 + k
+                if idx >= n_samples:
+                    break
+                pt = k / SR_OUT
+                freq = 1650.0 - 700.0 * (k / cnt)
+                sig = math.sin(2.0 * math.pi * freq * pt) * math.exp(-pt * 130.0) * 0.20
+                left[idx] += sig
+                right[idx] += sig
+        elif kind == "shimmer":
+            cnt = int(0.38 * SR_OUT)
+            for k in range(cnt):
+                idx = i0 + k
+                if idx >= n_samples:
+                    break
+                pt = k / SR_OUT
+                env = min(1.0, pt / 0.015) * math.exp(-pt * 8.5)
+                s1 = math.sin(2.0 * math.pi * 880.0 * pt) * 0.12
+                s2 = math.sin(2.0 * math.pi * 1318.5 * max(0.0, pt - 0.055)) * (1.0 if pt >= 0.055 else 0.0) * 0.13
+                left[idx] += (s1 * 1.1 + s2 * 0.8) * env
+                right[idx] += (s1 * 0.8 + s2 * 1.1) * env
+    write_stereo_wav(out_wav, left, right)
 
 
 def build_reel_audio(key, spec):
@@ -402,14 +498,17 @@ def build_reel_audio(key, spec):
                 fit_path = os.path.join(work_dir, f"{act['id']}_{j}_fit.wav")
                 write_wav_mono(seg_path, sr, seg)
                 seg_dur = len(seg) / sr
-                tempo = min(1.28, seg_dur / max_dur) if seg_dur > max_dur else 1.0
+                tempo = min(1.36, seg_dur / max_dur) if seg_dur > max_dur else 1.0
                 af = ["highpass=f=80"] + ([f"atempo={tempo:.4f}"] if tempo > 1.005 else [])
                 subprocess.run(
                     ["ffmpeg", "-y", "-i", seg_path, "-af", ",".join(af), "-ar", str(SR_OUT), "-ac", "2", fit_path],
                     check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 )
                 actual_dur = seg_dur / tempo
-                print(f"  [{key}] {act['id']}#{j}: @{slot_s:.2f}s (dur={actual_dur:.2f}s / win={max_dur:.2f}s, tempo={tempo:.2f}x)", flush=True)
+                end_at = slot_s + actual_dur
+                print(f"  [{key}] {act['id']}#{j}: @{slot_s:.2f}s->{end_at:.2f}s (win={max_dur:.2f}s, tempo={tempo:.2f}x)", flush=True)
+                if end_at > slot_e + 0.04:
+                    raise RuntimeError(f"Audio overrun on {act['id']}#{j}: ends @{end_at:.2f}s > window {slot_e:.2f}s")
                 placed_clips.append((slot_s, fit_path))
 
                 # Distribute kinetic subtitle chunks proportionally by character weight across actual speech duration
@@ -420,7 +519,7 @@ def build_reel_audio(key, spec):
                     cd = actual_dur * (w / tot_w)
                     subtitle_cues.append({
                         "start": round(cursor, 3),
-                        "end": round(cursor + cd if k < len(chunks) - 1 else slot_e + 0.08, 3),
+                        "end": round(cursor + cd, 3),
                         "text": ch,
                     })
                     cursor += cd
@@ -446,17 +545,19 @@ def build_reel_audio(key, spec):
 
         music_wav = os.path.join(work_dir, f"{key}_music.wav")
         render_music_bed(music_wav, spec)
+        sfx_wav = os.path.join(work_dir, f"{key}_sfx.wav")
+        render_sfx_track(sfx_wav, spec)
 
         filter_mix = (
             "[0:a]asplit=2[v_sc][v_mix];"
             "[1:a]volume=0.82[m_in];"
             "[m_in][v_sc]sidechaincompress=threshold=0.025:ratio=6:attack=15:release=260:makeup=1[m_duck];"
-            "[v_mix][m_duck]amix=inputs=2:duration=first:normalize=0,"
+            "[v_mix][m_duck][2:a]amix=inputs=3:duration=first:normalize=0,"
             "alimiter=limit=0.92,loudnorm=I=-14:TP=-1.5:LRA=8[out]"
         )
         subprocess.run(
             [
-                "ffmpeg", "-y", "-i", voice_wav, "-i", music_wav,
+                "ffmpeg", "-y", "-i", voice_wav, "-i", music_wav, "-i", sfx_wav,
                 "-filter_complex", filter_mix, "-map", "[out]",
                 "-t", str(spec["duration"]), "-ar", str(SR_OUT), "-ac", "2", spec["master_wav"],
             ],

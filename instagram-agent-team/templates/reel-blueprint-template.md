@@ -31,10 +31,11 @@
 ---
 
 ## 3. UX & Retention Beat Map
+- **Scene Layout Variety (Anti-Slide Rule):** How each beat changes visual composition (`Crash Terminal -> Diff Card -> Token Filter Pipeline -> Metric Drop Counter -> Tree Collapse`) — max 2 focal zones per frame, `>= 28px` mobile labels.
 - **Open Loop Placement:** `[XXs]` —
 - **Progress Indicator Style:**
-- **Pattern Interrupts:** Every `2.5–4s`
-- **Loop-Back Ending:** How the final frame/sentence flows cleanly into frame 1.
+- **Pattern Interrupts & Progressive Reveals:** Visual delta every `<= 1.6s` (progressive code lines, `180ms` dip before trade-off).
+- **Loop-Back Ending & Subtitle Rule:** How the final frame/sentence splices cleanly back to Frame 0 (`y >= 245px` `3:4` safe cover, ZERO outro fallback leaks).
 
 ---
 

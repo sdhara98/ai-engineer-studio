@@ -80,9 +80,11 @@ Per Instagram's public ranking hierarchy (Adam Mosseri / Meta):
 | 7 | `@_devoops` | Faceless 3D System Design | `26K` likes · **`8,298` shares (32%)** | Figma selection handles on `"[seven]"` + exploded 3D slabs with micro-diagrams (DB/cache/CDN) inside each slab + series hook | https://www.instagram.com/reel/DgaIagGM6ju/ |
 | 8 | `@khaliladib11` | AI Engineering Learning Path | `5,474` likes · **`3,263` shares (60%)** · `1,425` comments | Minimal warm desk hook + centered captions + complete 5-book ordered list + `"comment BOOKS"` DM trigger | https://www.instagram.com/reel/DhVhriFB79D/ |
 
-### Concrete Craft Upgrades to Apply Next (Before Episode 02)
-1. **Put micro-diagrams inside every 3D layer (`@_devoops`):** Never show empty colored bars — render mini server/gateway/cache/DB icons right inside the slabs.
-2. **Use UI tension hooks (`@backendlore`, `@sys.design.101`):** Cracked browser bar, `"504 DEAD?"` red stamp, or `"PROD BUG / INTERVIEW Q"` badge in Frame 0 (`0.0–1.5s`), plus a top segmented progress bar.
-3. **Center 1–3 word active-highlight subtitles (`#FFCC38` / `#38CCFF`):** Works 100% muted across dark mode.
-4. **Stay strictly in-app:** Zero GitHub URLs, zero external links, zero viewer A/B polls — put complete reference notes inside the caption and end with a concrete series hook or in-app question.
+### Concrete Craft Upgrades & Anti-Drop-Off Rules (Audited After EP01 & EP02)
+1. **No Back-to-Back Spam or Duplicate Uploads:** Maintain a clean `18–24h` posting cadence, verify uploaded video duration before publishing, and check `3:4` center-safe crop (`y >= 245px` top margin, `y <= 1620px` bottom margin) so profile grid thumbnails never clip headers.
+2. **Ban Frame-0 / Silence-Gap Subtitle Fallback Leaks:** Never fall back to `SUBS[SUBS.length - 1]` outside active speech slots; clear subtitles during silence (`> 140ms`) and lock Frame `0.00s` strictly to Scene 0's clean hook so `EP02`-style thumbnail subtitle contamination never recurs.
+3. **Break Template Monotony Across Scenes:** Never repeat the exact same 2 stacked rectangles across all 22 seconds. Shift visual framing every beat (full-stage crash hero -> zoomed bug terminal -> large pipeline filter -> animated counter/split -> visual structure collapse).
+4. **Enforce Mobile Readability (`>= 28px` Floor, Max 2 Focal Elements):** On `1080×1920`, node labels below `28px` shrink to `< 8pt` on phones, and showing `Header + 3 Diagram Nodes + 3 Static Code Lines + Subtitle` causes immediate drop-off. Reveal code/metrics progressively as narrated (`<= 2` active zones per beat) and use borderless bold `>= 52px` captions in Zone E.
+5. **Conversational Story Audio + Impact SFX:** Replace listicle cadences (*"Fix 1... Fix 2... Fix 3..."*) with natural causal storytelling paired with sharp sound effects (hook crash sub-thud, transition whooshes, line-highlight clicks, `180ms` pre-twist silence dip + slam).
+6. **Stay strictly in-app:** Zero GitHub URLs, zero external links, zero viewer A/B polls — put complete reference notes inside the caption and end with a tight visual snap-back loop or concrete DM-share trigger.
 

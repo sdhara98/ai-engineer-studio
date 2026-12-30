@@ -26,8 +26,16 @@ TARGETS = {
         "cues": os.path.join(ROOT, "ep03_cues.json"),
         "wav": os.path.join(AUDIO_DIR, "ep03_master.wav"),
         "out": os.path.join(ROOT, "ep03-stop-regex-llm-json.mp4"),
-        "duration": 23.0,
-        "previews": [("01_hook", 1.3), ("02_fail", 4.4), ("03_schema", 8.2), ("04_cache", 13.9), ("05_catch", 16.9), ("06_cta", 20.8)],
+        "duration": 23.5,
+        "previews": [
+            ("00_cover", 0.0),
+            ("01_crash", 1.1),
+            ("02_regex", 4.1),
+            ("03_schema", 8.0),
+            ("04_cache", 14.1),
+            ("05_catch", 17.5),
+            ("06_cta", 21.4),
+        ],
     },
 }
 

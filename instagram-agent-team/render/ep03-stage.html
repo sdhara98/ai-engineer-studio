@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>EP03 — Stop Parsing LLM JSON With Regex (23s)</title>
+  <title>EP03 V3 — Stop Parsing LLM JSON With Regex (22.0s)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 1080px; height: 1920px; overflow: hidden;
-      background: #06080E; color: #F8FAFC;
+      background: #060911; color: #F8FAFC;
       font-family: 'SF Pro Display', 'Inter', -apple-system, sans-serif;
     }
     .mono { font-family: 'SF Mono', 'Menlo', ui-monospace, monospace; }
@@ -15,318 +15,310 @@
 
     #stage {
       position: relative; width: 1080px; height: 1920px; overflow: hidden;
-      background: radial-gradient(circle at 50% 28%, #161830 0%, #070A12 58%, #05070B 100%);
+      background: radial-gradient(circle at 50% 34%, #111B2E 0%, #060911 72%);
     }
     .grid-bg {
       position: absolute; inset: 0;
-      background-image: linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
-                        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
       background-size: 64px 64px;
     }
-
-    .seg-bar {
-      position: absolute; top: 192px; left: 90px; right: 90px;
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+    .ambient-glow {
+      position: absolute; inset: 0; pointer-events: none; transition: opacity 0.15s ease;
     }
-    .seg { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.14); overflow: hidden; }
-    .seg-fill { height: 100%; width: 0%; background: #38CCFF; }
 
-    .header { position: absolute; top: 222px; left: 86px; right: 86px; text-align: center; }
+    /* 3:4 Center-Safe Top Zone (starts >= 248px so main IG grid crop never clips!) */
+    .seg-bars {
+      position: absolute; top: 248px; left: 84px; right: 84px;
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+    }
+    .seg { height: 6px; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; }
+    .seg-fill { height: 100%; width: 0%; background: #FF4D6D; }
+
+    .header { position: absolute; top: 278px; left: 76px; right: 76px; text-align: center; }
     .badge {
-      display: inline-block; padding: 8px 22px; border-radius: 999px;
-      font-size: 23px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
-      margin-bottom: 14px; border: 1.5px solid rgba(255,77,109,0.55);
-      background: rgba(255,77,109,0.15); color: #FF8DA1;
+      display: inline-block; padding: 9px 24px; border-radius: 999px;
+      font-size: 23px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+      margin-bottom: 16px; border: 2px solid #FF4D6D; color: #FF4D6D; background: rgba(255,77,109,0.14);
     }
-    .h-main { font-size: 74px; font-weight: 900; line-height: 1.05; letter-spacing: -0.03em; }
-    .h-sub-wrap { margin-top: 6px; display: flex; justify-content: center; }
-    .h-sub { position: relative; display: inline-block; padding: 2px 18px; font-size: 68px; line-height: 1.08; font-weight: 800; }
-    .figma-box { border: 2.5px solid #38CCFF; background: rgba(56,204,255,0.08); }
-    .handle { position: absolute; width: 13px; height: 13px; background: #FFFFFF; border: 2.5px solid #38CCFF; }
-    .tl { top: -7px; left: -7px; } .tr { top: -7px; right: -7px; }
-    .bl { bottom: -7px; left: -7px; } .br { bottom: -7px; right: -7px; }
+    .h-main { font-size: 68px; font-weight: 900; line-height: 1.05; letter-spacing: -0.03em; color: #FFFFFF; }
+    .h-sub {
+      position: relative; display: inline-block; font-size: 62px; line-height: 1.08;
+      margin-top: 4px; padding: 2px 16px;
+    }
+    .figma-box { border: 3px solid #38CCFF; }
+    .handle { position: absolute; width: 13px; height: 13px; background: #FFFFFF; border: 2px solid #38CCFF; }
+    .h-tl { top: -7px; left: -7px; } .h-tr { top: -7px; right: -7px; }
+    .h-bl { bottom: -7px; left: -7px; } .h-br { bottom: -7px; right: -7px; }
 
-    .flow-card {
-      position: absolute; top: 486px; left: 90px; right: 110px; height: 344px;
-      border-radius: 24px; background: rgba(10, 14, 24, 0.94);
-      border: 2px solid rgba(255,255,255,0.13);
-      box-shadow: 0 28px 70px rgba(0,0,0,0.72); overflow: hidden;
-    }
-    #flowCanvas { width: 880px; height: 344px; display: block; }
-    .stamp {
-      position: absolute; top: 24px; right: 34px; padding: 6px 18px;
-      border: 4px solid #FF4D6D; border-radius: 10px; color: #FF4D6D;
-      font-size: 26px; font-weight: 900; letter-spacing: 0.08em;
-      transform: rotate(-9deg); background: rgba(255,77,109,0.16);
-      box-shadow: 0 0 24px rgba(255,77,109,0.4); opacity: 0;
+    /* Dynamic Multi-Layout Center Stage (y: 510px .. 1255px) */
+    .main-stage {
+      position: absolute; top: 506px; left: 76px; width: 928px; height: 748px;
+      display: flex; flex-direction: column; justify-content: center; gap: 24px;
     }
 
-    .code-card {
-      position: absolute; top: 856px; left: 90px; right: 110px;
-      border-radius: 22px; background: rgba(11, 15, 25, 0.96);
-      border: 2px solid rgba(255,255,255,0.12);
-      box-shadow: 0 24px 60px rgba(0,0,0,0.68); overflow: hidden;
+    .card {
+      position: relative; width: 100%; background: #0C1220;
+      border: 2px solid rgba(255,255,255,0.14); border-radius: 26px;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.68); overflow: hidden;
     }
-    .code-bar {
-      height: 52px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between;
-      background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(255,255,255,0.08);
+    .win-bar {
+      height: 58px; padding: 0 26px; display: flex; align-items: center; justify-content: space-between;
+      background: rgba(255,255,255,0.045); border-bottom: 1.5px solid rgba(255,255,255,0.08);
     }
     .dots { display: flex; gap: 10px; }
-    .dot { width: 15px; height: 15px; border-radius: 50%; }
-    .code-fn { font-size: 23px; color: rgba(226,232,240,0.75); }
-    .code-body { padding: 22px 26px; display: flex; flex-direction: column; gap: 11px; font-size: 27px; line-height: 1.38; }
-    .cline { padding: 10px 16px; border-radius: 10px; border-left: 5px solid transparent; white-space: pre; overflow: hidden; }
-    .c-bad { background: rgba(255,77,109,0.14); border-left-color: #FF4D6D; color: #FECDD3; }
-    .c-good { background: rgba(20,217,148,0.14); border-left-color: #14D994; color: #D1FAE5; }
-    .c-gold { background: rgba(255,204,56,0.15); border-left-color: #FFCC38; color: #FEF3C7; }
-    .c-dim { opacity: 0.25; }
+    .dot { width: 16px; height: 16px; border-radius: 50%; }
+    .fn { font-size: 24px; font-weight: 700; color: rgba(226,232,240,0.82); }
 
-    .sub-zone {
-      position: absolute; top: 1228px; left: 95px; right: 115px; height: 150px;
-      display: flex; align-items: center; justify-content: center; text-align: center;
+    .stamp {
+      position: absolute; top: 184px; right: 28px; padding: 10px 26px;
+      border: 5px solid #FF4D6D; border-radius: 14px; color: #FF4D6D;
+      font-size: 36px; font-weight: 900; letter-spacing: 0.08em;
+      transform: rotate(-8deg); background: #26101D;
+      box-shadow: 0 0 36px rgba(255,77,109,0.45);
     }
-    .sub-pill {
-      display: inline-block; padding: 14px 30px; border-radius: 18px;
-      background: rgba(6, 9, 16, 0.88); border: 1.5px solid rgba(255,255,255,0.14);
-      font-size: 46px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.15;
-      text-shadow: 0 4px 20px rgba(0,0,0,0.95);
+
+    .term-body {
+      padding: 36px 34px; display: flex; flex-direction: column; gap: 20px;
+      font-size: 32px; line-height: 1.42;
+    }
+    .cline { padding: 16px 22px; border-radius: 14px; white-space: pre-wrap; border-left: 6px solid transparent; }
+    .c-dim { color: rgba(148,163,184,0.65); background: rgba(255,255,255,0.02); }
+    .c-bad { background: rgba(255,77,109,0.16); border-left-color: #FF4D6D; color: #FFE4E6; font-weight: 700; }
+    .c-good { background: rgba(20,217,148,0.16); border-left-color: #14D994; color: #D1FAE5; font-weight: 700; }
+    .c-gold { background: rgba(255,204,56,0.16); border-left-color: #FFCC38; color: #FEF3C7; font-weight: 700; }
+    .c-cyan { background: rgba(56,204,255,0.15); border-left-color: #38CCFF; color: #E0F2FE; font-weight: 700; }
+
+    .chips-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; width: 100%; }
+    .fail-chip {
+      padding: 24px 20px; border-radius: 20px; text-align: center;
+      background: #1B0F1A; border: 2px solid #FF4D6D;
+      box-shadow: 0 12px 30px rgba(255,77,109,0.2);
+    }
+    .fail-chip-title { font-size: 28px; font-weight: 800; color: #FF758F; margin-bottom: 8px; }
+    .fail-chip-sub { font-size: 24px; font-weight: 600; color: #FFE4E6; }
+
+    .split-cards { display: flex; flex-direction: column; gap: 24px; width: 100%; }
+    .power-card {
+      padding: 32px 34px; border-radius: 24px; background: #0C1220;
+      display: flex; align-items: center; justify-content: space-between; gap: 24px;
+      box-shadow: 0 22px 50px rgba(0,0,0,0.6);
+    }
+    .pw-tag { font-size: 24px; font-weight: 800; letter-spacing: 0.12em; margin-bottom: 10px; }
+    .pw-title { font-size: 38px; font-weight: 900; color: #FFFFFF; line-height: 1.15; }
+    .pw-sub { font-size: 27px; color: #CBD5E1; margin-top: 8px; }
+    .metric-box {
+      min-width: 240px; padding: 20px 24px; border-radius: 20px; text-align: center;
+    }
+    .metric-val { font-size: 52px; font-weight: 900; line-height: 1.05; }
+    .metric-lbl { font-size: 22px; font-weight: 800; margin-top: 6px; letter-spacing: 0.08em; }
+
+    /* Mute-First Zone E Captions: borderless bold >=52px typography (never clips bottom 74% drawer!) */
+    .sub-wrap {
+      position: absolute; top: 1300px; left: 72px; right: 72px; height: 112px;
+      display: flex; justify-content: center; align-items: center;
+    }
+    .sub-text {
+      text-align: center; font-size: 54px; font-weight: 900; line-height: 1.12;
+      color: #FFFFFF; letter-spacing: -0.02em;
+      text-shadow: 0 6px 26px rgba(0,0,0,0.98), 0 2px 6px rgba(0,0,0,0.95);
     }
   </style>
 </head>
 <body>
   <div id="stage">
     <div class="grid-bg"></div>
-    <div class="seg-bar">
+    <div id="ambGlow" class="ambient-glow"></div>
+
+    <div class="seg-bars">
       <div class="seg"><div id="s0" class="seg-fill"></div></div>
       <div class="seg"><div id="s1" class="seg-fill"></div></div>
       <div class="seg"><div id="s2" class="seg-fill"></div></div>
       <div class="seg"><div id="s3" class="seg-fill"></div></div>
       <div class="seg"><div id="s4" class="seg-fill"></div></div>
+      <div class="seg"><div id="s5" class="seg-fill"></div></div>
     </div>
 
     <div class="header">
-      <div id="badge" class="badge mono">PROD TRACE · JSONDecodeError</div>
+      <div id="badge" class="badge mono">PROD TRACE · JSONDECODEERROR</div>
       <div id="hMain" class="h-main">Stop parsing JSON</div>
-      <div class="h-sub-wrap">
-        <div id="hSub" class="h-sub serif figma-box">
-          from raw text.
-          <span class="handle tl"></span><span class="handle tr"></span>
-          <span class="handle bl"></span><span class="handle br"></span>
-        </div>
+      <div id="hSub" class="h-sub serif figma-box">
+        from raw AI text.
+        <span class="handle h-tl"></span><span class="handle h-tr"></span>
+        <span class="handle h-bl"></span><span class="handle h-br"></span>
       </div>
     </div>
 
-    <div id="flowCard" class="flow-card">
-      <canvas id="flowCanvas" width="880" height="344"></canvas>
-      <div id="stamp" class="stamp mono">CRASHED</div>
-    </div>
+    <div id="mainStage" class="main-stage"></div>
 
-    <div id="codeCard" class="code-card">
-      <div class="code-bar">
-        <div class="dots">
-          <div class="dot" style="background:#FF5F56"></div>
-          <div class="dot" style="background:#FFBD2E"></div>
-          <div class="dot" style="background:#27C93F"></div>
-        </div>
-        <div id="codeFn" class="code-fn mono">llm_parser.py</div>
-      </div>
-      <div id="codeBody" class="code-body mono"></div>
-    </div>
-
-    <div class="sub-zone">
-      <div id="subPill" class="sub-pill">Stop parsing JSON</div>
+    <div class="sub-wrap">
+      <div id="subText" class="sub-text"></div>
     </div>
   </div>
 
   <script>
-    const DURATION = 23.0;
-    let SUBS = /*SUBS_START*/[{"start": 0.06, "end": 1.046, "text": "Stop parsing"}, {"start": 1.046, "end": 1.764, "text": "JSON from"}, {"start": 1.764, "end": 2.83, "text": "RAW LLM TEXT."}, {"start": 2.82, "end": 3.96, "text": "Polite prompts leak"}, {"start": 3.96, "end": 5.099, "text": "markdown backticks"}, {"start": 5.099, "end": 6.2, "text": "and CRASH parsers."}, {"start": 6.18, "end": 6.697, "text": "Fix 1:"}, {"start": 6.697, "end": 8.974, "text": "Enforce response_format"}, {"start": 8.974, "end": 10.6, "text": "strict schema."}, {"start": 10.65, "end": 10.978, "text": "Fix 2:"}, {"start": 10.978, "end": 11.634, "text": "Strict tool"}, {"start": 11.634, "end": 12.83, "text": "schema validation."}, {"start": 12.88, "end": 13.184, "text": "Fix 3:"}, {"start": 13.184, "end": 14.098, "text": "Freeze prefix for"}, {"start": 14.098, "end": 15.03, "text": "prompt caching."}, {"start": 15.05, "end": 15.833, "text": "THE CATCH:"}, {"start": 15.833, "end": 16.965, "text": "Nested schemas"}, {"start": 16.965, "end": 18.96, "text": "spike latency — stay flat."}, {"start": 18.88, "end": 20.126, "text": "Send to whoever"}, {"start": 20.126, "end": 21.181, "text": "still writes"}, {"start": 21.181, "end": 22.83, "text": "JSON REGEX."}]/*SUBS_END*/;
+    const SUBS = /*SUBS_START*/[{"start": 0.06, "end": 0.925, "text": "Stop parsing"}, {"start": 0.925, "end": 1.554, "text": "JSON from"}, {"start": 1.554, "end": 2.34, "text": "RAW AI TEXT."}, {"start": 2.48, "end": 3.824, "text": "Even polite prompts"}, {"start": 3.824, "end": 5.089, "text": "leak backticks and"}, {"start": 5.089, "end": 5.88, "text": "CRASH PROD."}, {"start": 6.0, "end": 7.903, "text": "Strict response_format"}, {"start": 7.903, "end": 9.443, "text": "blocks prose tokens"}, {"start": 9.443, "end": 10.44, "text": "AT DECODING."}, {"start": 10.65, "end": 11.465, "text": "Validate tool args"}, {"start": 11.465, "end": 12.23, "text": "with strict=True"}, {"start": 12.42, "end": 14.032, "text": "Freeze prefix to cut"}, {"start": 14.032, "end": 15.36, "text": "cached cost 90%."}, {"start": 15.65, "end": 16.647, "text": "Watch out:"}, {"start": 16.647, "end": 18.531, "text": "Deep nesting spikes"}, {"start": 18.531, "end": 19.86, "text": "TTFT LATENCY."}, {"start": 20.02, "end": 21.108, "text": "Send to whoever"}, {"start": 21.108, "end": 22.363, "text": "still cleans JSON"}, {"start": 22.363, "end": 23.2, "text": "WITH REGEX."}]/*SUBS_END*/;
 
-    const SCENES = [
-      {
-        s: 0.0, e: 2.78, seg: 0, col: "#FF4D6D",
-        badge: "PROD TRACE · JSONDecodeError", bcol: "#FF4D6D",
-        h1: "Stop parsing JSON", h2: "from raw text.", figma: true, stamp: "CRASHED",
-        fn: "llm_parser.py",
-        lines: [
-          ["c-bad", 'reply = "Sure! Here is JSON: ```json..."'],
-          ["c-bad", "data = json.loads(reply)  # ValueError!"],
-          ["c-dim", "# Regex strip hacks still miss edge cases"]
-        ],
-        mode: "json_crash"
-      },
-      {
-        s: 2.78, e: 6.15, seg: 1, col: "#FF4D6D",
-        badge: "WHY PROMPTS FAIL IN PROD", bcol: "#FF4D6D",
-        h1: "Polite prompts still", h2: "leak markdown.", figma: false, stamp: "BACKTICK LEAK",
-        fn: "prompt_hack.py",
-        lines: [
-          ["c-bad", 'sys = "PLEASE reply ONLY valid JSON!"'],
-          ["c-bad", 'out = llm.ask(sys)  # emits ```json fence'],
-          ["c-dim", "re.sub(r'```', '', out)  # fragile hack"]
-        ],
-        mode: "leak_tokens"
-      },
-      {
-        s: 6.15, e: 10.6, seg: 2, col: "#38CCFF",
-        badge: "FIX 01 // CONSTRAINED DECODING", bcol: "#38CCFF",
-        h1: "Enforce strict", h2: "JSON Schema.", figma: false, stamp: "",
-        fn: "structured_out.py",
-        lines: [
-          ["c-dim", "- json.loads(clean_regex(reply))"],
-          ["c-good", "+ res = client.parse(OrderSchema)"],
-          ["c-good", "+ # Grammar locks every decoded token"]
-        ],
-        mode: "schema_lock"
-      },
-      {
-        s: 10.6, e: 12.82, seg: 3, col: "#14D994",
-        badge: "FIX 02 // STRICT TOOL CALLS", bcol: "#14D994",
-        h1: "Validate tool", h2: "args first.", figma: false, stamp: "",
-        fn: "tool_contract.py",
-        lines: [
-          ["c-dim", "Tool: create_refund(order_id: int)"],
-          ["c-good", "+ strict=True, additionalProps=False"],
-          ["c-gold", "+ # Zero rogue keys reach your DB"]
-        ],
-        mode: "tool_strict"
-      },
-      {
-        s: 12.82, e: 15.0, seg: 3, col: "#FFCC38",
-        badge: "FIX 03 // KV PREFIX CACHE", bcol: "#FFCC38",
-        h1: "Freeze static", h2: "schema prefix.", figma: false, stamp: "",
-        fn: "cache_order.py",
-        lines: [
-          ["c-gold", "[SYSTEM + OrderSchema]  # STATIC PREFIX"],
-          ["c-good", "[USER_QUERY]           # DYNAMIC LAST"],
-          ["c-gold", "# Up to -90% cached input token cost"]
-        ],
-        mode: "prefix_cache"
-      },
-      {
-        s: 15.0, e: 18.8, seg: 4, col: "#FFCC38",
-        badge: "SENIOR CATCH // THE TRADE-OFF", bcol: "#FFCC38",
-        h1: "Nested schemas", h2: "spike TTFT latency.", figma: false, stamp: "",
-        fn: "schema_bench.py",
-        lines: [
-          ["c-bad", "- class DeepOrder(6 nested models): slow"],
-          ["c-good", "+ class FlatOrder(status, total, id):"],
-          ["c-gold", "+ # Keep prod schemas flat & concise"]
-        ],
-        mode: "flat_catch"
-      },
-      {
-        s: 18.8, e: 23.05, seg: 4, col: "#38CCFF",
-        badge: "LLM OUTPUTS · DAY 03", bcol: "#38CCFF",
-        h1: "Send to whoever", h2: "writes JSON regex.", figma: true, stamp: "",
-        fn: "production.md",
-        lines: [
-          ["c-good", "01: Strict response_format JSON Schema"],
-          ["c-good", "02: Typed tool schemas + strict=True"],
-          ["c-gold", "03: Static prefix first + flat objects"]
-        ],
-        mode: "schema_lock"
-      }
+    const RANGES = [[0.0, 2.45], [2.45, 5.95], [5.95, 10.6], [10.6, 15.55], [15.55, 19.95], [19.95, 23.5]];
+
+    const HEADERS = [
+      { s: 0.0, e: 2.45, badge: "PROD TRACE · JSONDECODEERROR", h1: "Stop parsing JSON", h2: "from raw AI text.", figma: true, col: "#FF4D6D" },
+      { s: 2.45, e: 5.95, badge: "REGEX CLEANUP TRAP", h1: "Polite prompts", h2: "still crash prod.", figma: false, col: "#FF4D6D" },
+      { s: 5.95, e: 10.6, badge: "CONSTRAINED DECODING", h1: "Lock valid output", h2: "with JSON Schema.", figma: false, col: "#38CCFF" },
+      { s: 10.6, e: 15.55, badge: "STRICT + PREFIX CACHE", h1: "Type-safe tools &", h2: "-90% cached cost.", figma: false, col: "#14D994" },
+      { s: 15.55, e: 19.95, badge: "THE CATCH · TRADE-OFF", h1: "Nested schemas", h2: "spike TTFT latency.", figma: false, col: "#FFCC38" },
+      { s: 19.95, e: 23.55, badge: "PRODUCTION CHECKLIST", h1: "Send to whoever", h2: "still writes regex.", figma: true, col: "#38CCFF" },
     ];
 
-    const canvas = document.getElementById("flowCanvas");
-    const ctx = canvas.getContext("2d");
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
 
-    function drawBox(x, y, w, h, title, sub, stroke, fill) {
-      ctx.save();
-      ctx.fillStyle = fill || "#0E1422";
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, h, 16);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#F8FAFC";
-      ctx.font = "800 22px 'SF Pro Display', sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(title, x + w / 2, y + h / 2 - 4);
-      ctx.fillStyle = stroke;
-      ctx.font = "700 17px 'SF Mono', monospace";
-      ctx.fillText(sub, x + w / 2, y + h / 2 + 24);
-      ctx.restore();
-    }
+    function drawPipelineCanvas(canvas, t, dt) {
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, 928, 320);
 
-    function drawPacket(x, y, r, col) {
-      ctx.save();
-      ctx.shadowColor = col;
-      ctx.shadowBlur = 14;
-      ctx.fillStyle = col;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function drawFlow(mode, t) {
-      ctx.clearRect(0, 0, 880, 344);
-      ctx.strokeStyle = "rgba(255,255,255,0.12)";
-      ctx.lineWidth = 3;
-      ctx.setLineDash([8, 8]);
-      ctx.beginPath(); ctx.moveTo(190, 172); ctx.lineTo(690, 172); ctx.stroke();
+      // Horizontal dashed conduit
+      ctx.strokeStyle = "rgba(56,204,255,0.22)";
+      ctx.lineWidth = 4;
+      ctx.setLineDash([10, 10]);
+      ctx.beginPath(); ctx.moveTo(180, 145); ctx.lineTo(748, 145); ctx.stroke();
       ctx.setLineDash([]);
 
-      if (mode === "json_crash" || mode === "leak_tokens") {
-        for (let i = 0; i < 5; i++) {
-          const p = ((t * 1.6 + i * 0.20) % 1.0);
-          drawPacket(220 + p * 438, 172 + (p > 0.7 ? Math.sin(p * 30) * 14 : 0), 8, p > 0.5 ? "#FF4D6D" : "#FFCC38");
-        }
-        drawBox(38, 114, 176, 116, "Prompt", "ONLY JSON!", "#FFCC38");
-        drawBox(340, 104, 210, 136, "LLM Token Out", '"Sure! ```json"', "#FF4D6D", "#24111D");
-        drawBox(666, 114, 176, 116, "json.loads()", "VALUE ERROR", "#FF4D6D");
-      } else if (mode === "schema_lock") {
-        for (let i = 0; i < 4; i++) {
-          const p = ((t * 1.7 + i * 0.25) % 1.0);
-          drawPacket(220 + p * 438, 154, 7.5, "#14D994");
-          drawPacket(220 + p * 120, 200 + p * 90, 7, "#FF4D6D"); // prose blocked at filter
-        }
-        drawBox(38, 114, 176, 116, "Token Stream", "CANDIDATES", "#38CCFF");
-        drawBox(340, 104, 210, 136, "JSON Grammar", "MASK LOCKED", "#38CCFF", "#102330");
-        drawBox(666, 114, 176, 116, '{"ok": true}', "100% PARSED", "#14D994");
-      } else if (mode === "tool_strict") {
-        const p = (t * 1.5) % 1.0;
-        drawPacket(224 + p * 432, 172, 8.5, "#14D994");
-        drawBox(38, 114, 176, 116, "Tool Args", "order_id: int", "#14D994");
-        drawBox(340, 104, 210, 136, "Validator", "strict=True", "#14D994", "#0E2623");
-        drawBox(666, 114, 176, 116, "Postgres DB", "TYPE SAFE", "#38CCFF");
-      } else if (mode === "prefix_cache") {
-        const p = (t * 2.0) % 1.0;
-        drawPacket(224 + p * 432, 172, 9, "#FFCC38");
-        drawBox(38, 114, 176, 116, "Static Prefix", "SYS + SCHEMA", "#FFCC38", "#252014");
-        drawBox(340, 104, 210, 136, "KV Cache Hit", "SKIP PREFILL", "#FFCC38", "#252014");
-        drawBox(666, 114, 176, 116, "User Query", "UP TO -90%", "#14D994");
-      } else {
-        const p = (t * 1.4) % 1.0;
-        drawPacket(224 + p * 432, 172, 8, "#FFCC38");
-        drawBox(38, 114, 176, 116, "6-Level Tree", "SLOW TTFT", "#FF4D6D");
-        drawBox(340, 104, 210, 136, "Flatten DTO", "2-LEVEL MAX", "#FFCC38", "#252014");
-        drawBox(666, 114, 176, 116, "Fast Compile", "LOW LATENCY", "#14D994");
+      // Draw animated packets BEHIND solid opaque nodes
+      for (let i = 0; i < 5; i++) {
+        const p = ((t * 1.65 + i * 0.20) % 1.0);
+        // Clean valid JSON tokens flowing straight through
+        drawDot(ctx, 210 + p * 510, 126, 10, "#14D994");
+        // Blocked prose tokens deflected down from Grammar Mask
+        drawDot(ctx, 210 + p * 180, 178 + p * 110, 9, "#FF4D6D");
       }
+
+      // 3 oversized ultra-legible nodes (>=28px labels!)
+      drawNode(ctx, 24, 58, 250, 174, "LLM Logits", "CANDIDATES", "#38CCFF", "#0E1C2E");
+      drawNode(ctx, 328, 46, 272, 198, "JSON Mask", "STRICT LOCK", "#38CCFF", "#10273B");
+      drawNode(ctx, 654, 58, 250, 174, '{"ok": true}', "100% PARSED", "#14D994", "#0D2722");
+
+      ctx.fillStyle = "#FF758F";
+      ctx.font = "800 26px 'SF Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("✕ \"Sure! ```\" BLOCKED", 340, 304);
     }
 
-    const badge = document.getElementById("badge"), hMain = document.getElementById("hMain"), hSub = document.getElementById("hSub");
-    const stamp = document.getElementById("stamp"), codeFn = document.getElementById("codeFn"), codeBody = document.getElementById("codeBody");
-    const flowCard = document.getElementById("flowCard"), subPill = document.getElementById("subPill");
+    function drawCollapseCanvas(canvas, t, dt) {
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, 928, 560);
+      const ease = clamp01((dt - 0.25) / 1.45);
+      const smooth = ease * ease * (3 - 2 * ease);
+
+      // Left Panel: 6-level deep nesting collapsing smoothly to 2-level flat DTO
+      ctx.fillStyle = "#0C1220";
+      ctx.strokeStyle = smooth > 0.75 ? "#14D994" : "#FFCC38";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(0, 0, 444, 520, 24); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = smooth > 0.75 ? "#14D994" : "#FF758F";
+      ctx.font = "800 28px 'SF Mono', monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(smooth < 0.7 ? "BEFORE: 6 LEVELS" : "AFTER: <= 2 LEVELS", 32, 54);
+
+      const levels = ["order {", "  customer {", "    address {", "      billing {", "        tax {", "          meta..."];
+      const flat = ["class FlatOrder:", "  status: Literal[...]", "  total: float", "  order_id: int"];
+      if (smooth < 0.65) {
+        ctx.font = "700 28px 'SF Mono', monospace";
+        levels.forEach((ln, idx) => {
+          const squash = smooth * (idx * 24);
+          ctx.globalAlpha = idx >= 3 ? Math.max(0.15, 1.0 - smooth * 1.4) : 1.0;
+          ctx.fillStyle = idx >= 3 ? "#FF758F" : "#F8FAFC";
+          ctx.fillText(ln, 32, 124 + idx * 60 - squash);
+        });
+        ctx.globalAlpha = 1.0;
+      } else {
+        const alpha = clamp01((smooth - 0.65) / 0.35);
+        ctx.globalAlpha = alpha;
+        ctx.font = "700 30px 'SF Mono', monospace";
+        flat.forEach((ln, idx) => {
+          ctx.fillStyle = idx === 0 ? "#FFCC38" : "#D1FAE5";
+          ctx.fillText(ln, 32, 145 + idx * 72);
+        });
+        ctx.globalAlpha = 1.0;
+      }
+
+      // Right Panel: TTFT Latency gauge dropping fast
+      ctx.fillStyle = "#0C1220";
+      ctx.strokeStyle = smooth > 0.7 ? "#14D994" : "#FF4D6D";
+      ctx.beginPath(); ctx.roundRect(472, 0, 456, 520, 24); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = "#CBD5E1";
+      ctx.font = "800 26px 'SF Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("GRAMMAR COMPILE / TTFT", 700, 62);
+
+      const ms = Math.round(1450 - smooth * 1240);
+      ctx.fillStyle = smooth > 0.7 ? "#14D994" : "#FF4D6D";
+      ctx.font = "900 84px 'SF Pro Display', sans-serif";
+      ctx.fillText(`${ms}ms`, 700, 230);
+
+      // Animated gauge bar
+      ctx.fillStyle = "rgba(255,255,255,0.1)";
+      ctx.beginPath(); ctx.roundRect(520, 290, 360, 40, 20); ctx.fill();
+      ctx.fillStyle = smooth > 0.7 ? "#14D994" : "#FF4D6D";
+      ctx.beginPath(); ctx.roundRect(520, 290, Math.max(44, 360 * (1.0 - smooth * 0.84)), 40, 20); ctx.fill();
+
+      ctx.fillStyle = smooth > 0.7 ? "#A7F3D0" : "#FDA4AF";
+      ctx.font = "800 30px 'SF Pro Display', sans-serif";
+      ctx.fillText(smooth > 0.7 ? "KEEP OBJECTS FLAT ✓" : "SCHEMA TOO DEEP ✕", 700, 420);
+    }
+
+    function drawNode(ctx, x, y, w, h, title, sub, col, fill) {
+      ctx.save();
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, 22); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "900 34px 'SF Pro Display', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(title, x + w / 2, y + h / 2 - 8);
+      ctx.fillStyle = col;
+      ctx.font = "800 24px 'SF Mono', monospace";
+      ctx.fillText(sub, x + w / 2, y + h / 2 + 34);
+      ctx.restore();
+    }
+
+    function drawDot(ctx, x, y, r, col) {
+      ctx.save();
+      ctx.shadowColor = col; ctx.shadowBlur = 16; ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function getActiveSub(t) {
+      // Strictly never fall back to trailing outro subtitle on Frame 0 or long silence!
+      return SUBS.find(x => t >= x.start && t <= x.end + 0.08) || null;
+    }
+
+    const hMain = document.getElementById("hMain"), hSub = document.getElementById("hSub");
+    const badge = document.getElementById("badge"), mainStage = document.getElementById("mainStage");
+    const subText = document.getElementById("subText"), ambGlow = document.getElementById("ambGlow");
+
+    let activeSceneIdx = -1;
 
     window.renderAt = function(t) {
-      const sc = SCENES.find(x => t >= x.s && t < x.e) || SCENES[SCENES.length - 1];
+      const idx = HEADERS.findIndex(x => t >= x.s && t < x.e);
+      const sIdx = idx >= 0 ? idx : HEADERS.length - 1;
+      const sc = HEADERS[sIdx];
       const dt = t - sc.s;
-      const ranges = [[0,2.78],[2.78,6.15],[6.15,10.6],[10.6,15.0],[15.0,23.0]];
-      ranges.forEach(([a,b], idx) => {
-        const el = document.getElementById("s" + idx);
+
+      RANGES.forEach(([a, b], i) => {
+        const el = document.getElementById("s" + i);
         const pct = t >= b ? 100 : (t <= a ? 0 : ((t - a) / (b - a)) * 100);
         el.style.width = pct + "%";
         el.style.background = sc.col;
       });
 
       badge.textContent = sc.badge;
-      badge.style.color = sc.bcol;
-      badge.style.borderColor = sc.bcol + "88";
-      badge.style.background = sc.bcol + "1F";
+      badge.style.color = sc.col;
+      badge.style.borderColor = sc.col + "99";
+      badge.style.background = sc.col + "1F";
 
       hMain.textContent = sc.h1;
       hSub.childNodes[0].textContent = sc.h2 + " ";
@@ -334,19 +326,133 @@
       hSub.className = "h-sub serif" + (sc.figma ? " figma-box" : "");
       Array.from(hSub.querySelectorAll(".handle")).forEach(el => el.style.display = sc.figma ? "block" : "none");
 
-      flowCard.style.borderColor = sc.col + "55";
-      stamp.textContent = sc.stamp;
-      stamp.style.opacity = sc.stamp ? String(Math.min(1, dt / 0.18)) : "0";
+      ambGlow.style.background = `radial-gradient(circle at 50% 42%, ${sc.col}22 0%, transparent 62%)`;
 
-      codeFn.textContent = sc.fn;
-      codeBody.innerHTML = sc.lines.map(([cls, txt]) => `<div class="cline ${cls}">${txt}</div>`).join("");
+      // Render distinct multi-scene layouts (max 2 focal elements per beat!)
+      if (sIdx === 0) {
+        const punch = dt >= 0.06 ? (1.0 + 0.18 * Math.exp(-(dt - 0.06) * 14)) : 1.0;
+        const shakeX = (dt >= 0.06 && dt < 0.36) ? Math.sin(dt * 95) * 7 : 0;
+        mainStage.innerHTML = `
+          <div class="card" style="border-color:#FF4D6Daa; transform:translateX(${shakeX}px)">
+            <div class="win-bar">
+              <div class="dots"><div class="dot" style="background:#FF5F56"></div><div class="dot" style="background:#FFBD2E"></div><div class="dot" style="background:#27C93F"></div></div>
+              <div class="fn mono">llm_parser.py</div>
+            </div>
+            <div class="term-body mono">
+              <div class="cline c-gold">reply = 'Sure! \`\`\`json {"id": 904}'</div>
+              <div class="cline c-dim">data = json.loads(reply)</div>
+              <div class="cline c-bad">✕ JSONDecodeError: Expecting value (char 0)</div>
+            </div>
+            <div class="stamp mono" style="opacity:1; transform:rotate(-8deg) scale(${punch.toFixed(4)})">CRASHED</div>
+          </div>`;
+      } else if (sIdx === 1) {
+        const c1 = dt >= 0.85, c2 = dt >= 1.55, c3 = dt >= 2.25;
+        mainStage.innerHTML = `
+          <div class="card" style="border-color:#FF4D6D66">
+            <div class="win-bar">
+              <div class="dots"><div class="dot" style="background:#FF5F56"></div><div class="dot" style="background:#FFBD2E"></div><div class="dot" style="background:#27C93F"></div></div>
+              <div class="fn mono">regex_cleanup.py</div>
+            </div>
+            <div class="term-body mono">
+              <div class="cline c-bad">- cleaned = re.sub(r'\`\`\`json|\`\`\`', '', reply)</div>
+              <div class="cline c-bad" style="opacity:${dt >= 1.1 ? 1 : 0.35}">✕ regex hacks STILL fail on prod edge cases</div>
+            </div>
+          </div>
+          <div class="chips-row mono">
+            <div class="fail-chip" style="opacity:${c1 ? 1 : 0.15}; transform:scale(${c1 ? 1 : 0.92})">
+              <div class="fail-chip-title">FAIL #1</div><div class="fail-chip-sub">\`\`\`json prose</div>
+            </div>
+            <div class="fail-chip" style="opacity:${c2 ? 1 : 0.15}; transform:scale(${c2 ? 1 : 0.92})">
+              <div class="fail-chip-title">FAIL #2</div><div class="fail-chip-sub">Trailing comma ,}</div>
+            </div>
+            <div class="fail-chip" style="opacity:${c3 ? 1 : 0.15}; transform:scale(${c3 ? 1 : 0.92})">
+              <div class="fail-chip-title">FAIL #3</div><div class="fail-chip-sub">Cut-off token</div>
+            </div>
+          </div>`;
+      } else if (sIdx === 2) {
+        if (activeSceneIdx !== 2) {
+          mainStage.innerHTML = `
+            <canvas id="pipeCanvas" width="928" height="320" style="width:928px;height:320px"></canvas>
+            <div class="card" style="border-color:#38CCFF66">
+              <div class="win-bar">
+                <div class="dots"><div class="dot" style="background:#FF5F56"></div><div class="dot" style="background:#FFBD2E"></div><div class="dot" style="background:#27C93F"></div></div>
+                <div class="fn mono">structured_out.py</div>
+              </div>
+              <div class="term-body mono" style="padding:26px 32px; gap:14px">
+                <div class="cline c-dim" style="text-decoration:line-through">- json.loads(re.sub(..., reply))</div>
+                <div id="parseLine" class="cline c-good">+ res = client.parse(OrderSchema)</div>
+              </div>
+            </div>`;
+        }
+        drawPipelineCanvas(document.getElementById("pipeCanvas"), t, dt);
+        const line2 = document.getElementById("parseLine");
+        const on = dt >= 1.2;
+        line2.style.opacity = on ? "1" : "0.18";
+        line2.style.transform = `translateY(${on ? 0 : 12}px)`;
+      } else if (sIdx === 3) {
+        const showCache = dt >= 2.05;
+        const pDrop = clamp01((dt - 2.35) / 1.35);
+        const costTxt = `$${(1.00 - 0.90 * pDrop).toFixed(2)}`;
+        const gateLocked = dt >= 1.05;
+        mainStage.innerHTML = `
+          <div class="split-cards">
+            <div class="power-card" style="border:2.5px solid #14D994">
+              <div>
+                <div class="pw-tag mono" style="color:#14D994">STEP A // STRICT TOOL CONTRACT</div>
+                <div class="pw-title">strict=True · additionalProps=False</div>
+                <div class="pw-sub mono">Rejects rogue AI keys BEFORE your DB runs</div>
+              </div>
+              <div class="metric-box mono" style="background:rgba(20,217,148,0.16);border:2px solid #14D994">
+                <div class="metric-val" style="color:#14D994;font-size:40px">${gateLocked ? "LOCKED" : "CHECK"}</div>
+                <div class="metric-lbl" style="color:#D1FAE5">TYPE SAFE</div>
+              </div>
+            </div>
 
-      drawFlow(sc.mode, t);
+            <div class="power-card" style="border:2.5px solid #FFCC38; opacity:${showCache ? 1 : 0.12}; transform:translateY(${showCache ? 0 : 18}px)">
+              <div>
+                <div class="pw-tag mono" style="color:#FFCC38">STEP B // FROZEN KV PREFIX</div>
+                <div class="pw-title">[SYS + SCHEMA] First · User Query Last</div>
+                <div class="pw-sub mono">Skips prefill recompute across calls</div>
+              </div>
+              <div class="metric-box mono" style="background:rgba(255,204,56,0.16);border:2px solid #FFCC38">
+                <div class="metric-val" style="color:#FFCC38">${costTxt}</div>
+                <div class="metric-lbl" style="color:#FEF3C7">${pDrop > 0.8 ? "-90% CACHED" : "PER 1M TOK"}</div>
+              </div>
+            </div>
+          </div>`;
+      } else if (sIdx === 4) {
+        if (activeSceneIdx !== 4) {
+          mainStage.innerHTML = `<canvas id="colCanvas" width="928" height="540" style="width:928px;height:540px"></canvas>`;
+        }
+        drawCollapseCanvas(document.getElementById("colCanvas"), t, dt);
+      } else {
+        mainStage.innerHTML = `
+          <div class="card" style="border-color:#38CCFF88">
+            <div class="win-bar">
+              <div class="dots"><div class="dot" style="background:#FF5F56"></div><div class="dot" style="background:#FFBD2E"></div><div class="dot" style="background:#27C93F"></div></div>
+              <div class="fn mono">production_rule.md</div>
+            </div>
+            <div class="term-body mono" style="gap:18px">
+              <div class="cline c-cyan">✓ 01: Strict response_format JSON Schema</div>
+              <div class="cline c-good">✓ 02: Typed tool schemas + strict=True</div>
+              <div class="cline c-gold">✓ 03: Static prefix first + flat DTO (&lt;= 2 levels)</div>
+            </div>
+          </div>`;
+      }
+      activeSceneIdx = sIdx;
 
-      const activeSub = SUBS.find(x => t >= x.start && t <= x.end) || SUBS[SUBS.length - 1];
-      const words = activeSub.text.split(" ");
-      const last = words.pop();
-      subPill.innerHTML = `${words.join(" ")} <span style="color:${sc.col === '#FF4D6D' ? '#FF758F' : '#FFCC38'}">${last}</span>`;
+      const sub = getActiveSub(t);
+      if (!sub) {
+        subText.innerHTML = "";
+      } else {
+        const words = sub.text.split(" ");
+        const last = words.pop();
+        const dtSub = Math.max(0, t - sub.start);
+        const pop = 1.0 + 0.065 * Math.exp(-dtSub * 18.0);
+        subText.style.transform = `scale(${pop.toFixed(4)})`;
+        const hiCol = sc.col === "#FF4D6D" ? "#FF6B8B" : "#FFCC38";
+        subText.innerHTML = `${words.join(" ")} <span style="color:${hiCol}">${last}</span>`;
+      }
     };
     window.renderAt(0.0);
   </script>

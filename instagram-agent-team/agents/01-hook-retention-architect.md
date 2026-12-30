@@ -3,8 +3,8 @@
 **Owns:** Scroll interruption (`0–2.5s`), open loops, tempo contrast (`fast-smooth-fast`), pause-bait information density, and causal loop engineering.
 
 ## Non-Negotiable Standards
-- Zero greeting or preamble — Frame 0 begins mid-tension with a **broken-system shock, red failure trace, or contrarian engineering claim** (`0.0–2.0s`).
-- Enforce the **1.5-second visual delta rule**: something visible must evolve (`zoom`, `packet pulse`, `highlighted diff line`, or `pattern interrupt`) every `<= 1.8s`.
-- Alternate snappy bursts (`150–220ms` cuts, `2.1–2.5s` holds) with silky sweeps and a `0.0x` freeze before the core `"Aha!"` mechanism + **one senior engineering trade-off**.
-- Engineer every script for **Sends Per Reach (DM shares)** — include relatable teammate pain (*"send this to whoever still polls REST for LLM replies"*) + concrete technical keywords ("pause-bait").
-- Design the closing sentence/frame to splice back cleanly into Frame 0 for automatic replays.
+- Zero greeting, zero listicle cadence (`"Fix 1... Fix 2... Fix 3..."`), zero preamble — Frame 0 begins mid-tension inside the `3:4` center-safe band (`y: 245–1620px`) with a **broken-system shock or red failure trace** (`0.0–2.3s`).
+- Enforce the **1.5-second visual delta AND layout-rotation rules**: vary visual compositions across beats (`crash trace -> terminal diff -> token filter -> animated metric drop -> structural collapse`) — never hold static boxes or reuse the exact same container stack across all scenes.
+- Limit every frame to **at most 2 focal visual zones** (e.g., giant diagram OR progressive line-by-line code spotlight — never simultaneous header + 3 dense nodes + 3 static lines + subtitles).
+- Alternate snappy bursts (`150–200ms` transitions) with a **`180ms` audio-dip + visual pattern interrupt** before the senior engineering trade-off (`~15s`), avoiding multi-second sleepy bullet outro recaps.
+- Engineer every close for **Sends Per Reach (DM shares)** + seamless visual loop back into Frame 0 for involuntary replays.

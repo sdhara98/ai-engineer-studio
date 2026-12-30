@@ -2,24 +2,29 @@
 
 - **Scheduled For:** Tomorrow (`2026-12-31`, Day 3)
 - **Source Sessions:** `S06` + `S07` (`Structured outputs`, `Function calling`, `KV / Prompt caching`)
-- **Format:** Upgraded Format B × Kinetic IDE Fusion (`23.0s`, `1080×1920`, `30fps`)
-- **Voice:** Gemini TTS (`alnilam`, crisp authoritative engineer) + sidechain-ducked 48kHz stereo groove bed
+- **Format:** `V3` Multi-Scene Motion Retention Architecture (`23.5s`, `1080×1920`, `30fps`, `3:4` center-safe top `@ y>=248px`)
+- **Voice & Mix:** Gemini TTS (`alnilam`, conversational senior engineer — zero `"Fix 1/2/3"` cadence) + tactile SFX (crash sub-thud, filtered scene whooshes, line-pop clicks, `200ms` pre-twist silence dip, cache shimmer) + sidechained 48kHz stereo groove bed
 
 ## 1. Curriculum Distiller Brief
-- **Single Prod Bug → Fix:** Asking an LLM *"return ONLY valid JSON"* fails in prod when it outputs `"Sure! Here is your JSON: ```json..."` and crashes `json.loads()` → fix with **Structured Outputs (`response_format`)**, **Strict Tool Schemas**, and **KV Prefix Caching**.
-- **Animated Data-Flow Mechanism:** Raw text stream fails `json.loads()` with a `JSONDecodeError` red shatter; grammar-constrained pipeline rejects conversational tokens at decoding and passes guaranteed valid JSON + cached prefix fast-lane.
-- **Senior Engineering Trade-Off:** Deeply nested schemas and huge enums increase grammar-compilation / first-token overhead — keep production schemas flat and concise.
-- **DM-Share Trigger (`Sends Per Reach`):** Every team has regex cleanup code around `json.loads()` (`"Send this to whoever still writes JSON regex"`).
+- **Single Prod Bug → Fix:** Asking an LLM *"return ONLY valid JSON"* fails in prod when it outputs `"Sure! Here is your JSON: ```json..."` and crashes `json.loads()` → solve cleanly with **Strict `response_format` JSON Schema**, **Strict Tool Schemas (`strict=True`)**, and **Frozen Prefix Caching (`-90%` cached input)**.
+- **Multi-Scene Progression (Max 2 Focal Zones/Beat, `>= 28px` Mobile Type):**
+  - `0.00–2.45s`: Full-Stage `JSONDecodeError` Traceback Crash + spring `CRASHED` stamp (`3:4` center-safe!)
+  - `2.45–5.95s`: Zoomed `re.sub` Regex Reality Split (malformed markdown/comma/truncation leaks escaping parser)
+  - `5.95–10.60s`: Large `>= 28px` Token Mask Pipeline (`LLM Logits -> JSON Mask` deflecting prose) + progressive `+ client.parse(OrderSchema)` diff
+  - `10.60–15.55s`: Dual Progressive Optimization (`strict=True` Tool Gate + live animated `$1.00 -> $0.10 (-90%)` KV Cache Meter)
+  - `15.55–19.95s`: `200ms` silence dip (`15.40–15.62s`) -> `THE CATCH` visual geometry collapse (`6-Level Nested Tree` shrinking into `2-Level Flat DTO`) + animated TTFT latency bar (`1450ms -> 210ms`)
+  - `19.95–23.50s`: Tight relatable closer looping seamlessly back to the crashing parser
+- **DM-Share Trigger (`Sends Per Reach`):** Every team has regex cleanup code around `json.loads()` (`"Send this to whoever still cleans JSON with regex"`).
 
-## 2. Beat Map & Spoken Script (`23.0s`)
-| Beat | Time | Visual Action | Spoken Line |
+## 2. Beat Map & Conversational Spoken Script (`23.5s`)
+| Beat | Time | Visual Layout Shift & SFX | Spoken Line (Conversational) |
 |---|---|---|---|
-| **01 Hook** | `0.0–2.4s` | Cracked dark VS Code trace + neon-red `CRASHED` stamp (`JSONDecodeError` on `"Sure! Here is..."`) | *"Stop parsing JSON from raw LLM text."* |
-| **02 Broken Flow** | `2.4–6.0s` | Packet trace: `Prompt: ONLY JSON` -> LLM leaks markdown fence -> `regex` crashes | *"Polite prompts still leak markdown backticks and break production parsers."* |
-| **03 Fix 01: Schema** | `6.0–10.6s` | Spotlight `+ response_format = OrderSchema` + token filter rejecting conversational filler | *"Fix one: pass a strict schema in response format to lock valid JSON."* |
-| **04 Fix 02–03** | `10.6–15.0s` | `10.6s`: Strict typed tool args · `12.8s`: Static prefix frozen gold -> `UP TO -90% CACHED COST` | *"Fix two: enforce strict tool schemas. Fix three: freeze prefixes for prompt caching."* |
-| **05 Trade-Off** | `15.0–18.8s` | `THE CATCH` amber alert + 6-level tree collapsing to crisp flat 2-level JSON object | *"The catch: giant nested schemas spike latency — keep objects flat."* |
-| **06 Loop CTA** | `18.8–23.0s` | Crisp closer looping smoothly back into `JSONDecodeError` | *"Send this to a teammate still begging prompts for JSON."* |
+| **01 Crash Hook** | `0.00–2.45s` | Full-stage `llm_parser.py` trace (`'Sure! \`\`\`json {"id": 904}'` -> `JSONDecodeError`) + `CRASHED` stamp (`sub crash thud @ 0.08s`, `3:4` cover-safe `y>=248px`) | *"Stop parsing JSON from raw AI text."* |
+| **02 Regex Trap** | `2.45–5.95s` | Zoomed `re.sub` terminal diff (`180ms` whoosh `@2.40s`) + leaked bad tokens popping sequentially (`click @ 3.65s`) | *"Even polite prompts leak backticks and crash production."* |
+| **03 Schema Lock** | `5.95–10.60s` | Big 2-node Token Mask blocking prose bullets + progressive `client.parse(OrderSchema)` glow (`click @ 7.35s, 9.00s`) | *"Pass a strict schema in response format so bad tokens can't compile."* |
+| **04 Tools + Cache** | `10.60–15.55s` | `10.6s`: `strict=True` Tool Gate (`click @ 11.65s`) · `12.4s`: KV Prefix Cache countdown `$1.00 -> $0.10` (`shimmer @ 13.70s`) | *"Validate tool arguments first, then freeze static prefixes to cut cached token cost ninety percent."* |
+| **05 The Catch** | `15.55–19.95s` | `200ms` silence dip (`15.40–15.62s`) -> Amber sub slam (`15.65s`) + 6-level tree collapsing into 2-level flat DTO (`1450ms -> 210ms`) | *"Watch out though: giant nested schemas spike latency — keep objects flat."* |
+| **06 Loop CTA** | `19.95–23.50s` | Clean architectural summary snap-back leading directly to `0.00s` crash replay (`whoosh @ 19.90s`) | *"Send this to whoever still cleans JSON with regex."* |
 
 ## 3. Instagram Caption (Ready to Post — In-App Only)
 ```text
